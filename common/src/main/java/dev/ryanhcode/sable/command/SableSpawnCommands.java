@@ -30,6 +30,7 @@ import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.suggestions.SuggestionContext;
+import net.minecraft.commands.suggestions.SuggestionProviders;
 import net.minecraft.commands.arguments.blocks.BlockStateArgument;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -57,8 +58,7 @@ import java.util.Locale;
 
 public class SableSpawnCommands {
 
-    private static final SuggestionProvider<CommandSourceStack> SUGGEST_TEMPLATES = (commandContext, suggestionsBuilder) -> {
-        final MinecraftServer server = commandContext.getSource().getServer();
+    private static final SuggestionProvider<CommandSourceStack> SUGGEST_TEMPLATES = SuggestionProviders.serverOnly((server, commandContext, suggestionsBuilder) -> {
         return SchematicLoader.getSchematics(server).thenCompose(schematics -> {
             final String remaining = suggestionsBuilder.getRemaining().toLowerCase(Locale.ROOT);
             SuggestionContext.filterResources(schematics, remaining, Identifier -> Identifier, Identifier -> {
@@ -67,7 +67,7 @@ public class SableSpawnCommands {
             });
             return suggestionsBuilder.buildFuture();
         });
-    };
+    });
 
     private static final BlockState DEFAULT_SPAWN_BLOCKSTATE = Blocks.STONE.defaultBlockState();
 
