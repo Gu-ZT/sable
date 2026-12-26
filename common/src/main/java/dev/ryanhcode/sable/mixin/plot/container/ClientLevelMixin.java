@@ -23,10 +23,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /**
  * Adds a {@link SubLevelContainer} to the client levels
  */
-@Mixin(ClientLevel.class)
+@Mixin(value = ClientLevel.class, priority = 500)
 public abstract class ClientLevelMixin extends Level implements SubLevelContainerHolder {
     @Unique
     private SubLevelContainer sable$plotContainer;
+    @Unique
+    private boolean sable$plotContainerInitialized;
 
     protected ClientLevelMixin(final WritableLevelData writableLevelData, final ResourceKey<Level> resourceKey, final RegistryAccess registryAccess, final Holder<DimensionType> holder, final boolean bl, final int i) {
         super(writableLevelData, resourceKey, registryAccess, holder, bl, i);
@@ -34,7 +36,10 @@ public abstract class ClientLevelMixin extends Level implements SubLevelContaine
 
     @Inject(method = "<init>", at = @At("RETURN"))
     private void sable$initPlotContainer(final CallbackInfo ci) {
-        this.sable$plotContainer = this.sable$createPlotContainer();
+        if (!this.sable$plotContainerInitialized) {
+            this.sable$plotContainerInitialized = true;
+            this.sable$plotContainer = this.sable$createPlotContainer();
+        }
     }
 
 
@@ -57,6 +62,10 @@ public abstract class ClientLevelMixin extends Level implements SubLevelContaine
 
     @Override
     public SubLevelContainer sable$getPlotContainer() {
+        if (!this.sable$plotContainerInitialized && this.getChunkSource() != null) {
+            this.sable$plotContainerInitialized = true;
+            this.sable$plotContainer = this.sable$createPlotContainer();
+        }
         return this.sable$plotContainer;
     }
 }
