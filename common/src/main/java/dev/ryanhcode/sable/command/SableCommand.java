@@ -37,7 +37,7 @@ public class SableCommand {
 
     public static void register(final CommandDispatcher<CommandSourceStack> dispatcher, final CommandBuildContext buildContext) {
         final LiteralArgumentBuilder<CommandSourceStack> sableBuilder = Commands.literal("sable")
-                .requires(commandSourceStack -> commandSourceStack.permissions().hasPermission(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER));
+                .requires(Commands.hasPermission(new net.minecraft.server.permissions.PermissionCheck.Require(net.minecraft.server.permissions.Permissions.COMMANDS_GAMEMASTER)));
 
         SablePhysicsCommands.register(sableBuilder, buildContext);
         SableSpawnCommands.register(sableBuilder, buildContext);
