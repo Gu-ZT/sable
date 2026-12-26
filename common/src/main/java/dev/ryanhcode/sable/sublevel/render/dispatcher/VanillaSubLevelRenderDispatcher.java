@@ -1,6 +1,7 @@
 package dev.ryanhcode.sable.sublevel.render.dispatcher;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.textures.GpuSampler;
 import com.mojang.renderpearl.api.textures.GpuTextureView;
@@ -14,6 +15,8 @@ import dev.ryanhcode.sable.sublevel.render.vanilla.VanillaSingleSubLevelRenderDa
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.PrioritizeChunkUpdates;
+import net.minecraft.client.renderer.DynamicGpuData;
+import net.minecraft.client.renderer.DynamicGpuDataStorageMapped;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
@@ -49,8 +52,34 @@ import java.util.function.Consumer;
 public class VanillaSubLevelRenderDispatcher implements SubLevelRenderDispatcher {
 
     private final List<ChunkSectionsToRender> preparedChunkRenders = new ArrayList<>();
+    private @Nullable DynamicGpuDataStorageMapped<DynamicGpuData.TerrainTransform> subLevelTerrainUniforms;
+    private @Nullable DynamicGpuDataStorageMapped<DynamicGpuData.ChunkSectionInfo> subLevelChunkSectionUniforms;
 
     public VanillaSubLevelRenderDispatcher() {
+    }
+
+    private DynamicGpuDataStorageMapped<DynamicGpuData.TerrainTransform> getOrCreateTerrainUniforms() {
+        if (this.subLevelTerrainUniforms == null) {
+            this.subLevelTerrainUniforms = new DynamicGpuDataStorageMapped<>(
+                    "Sable SubLevel Terrain UBO",
+                    DynamicGpuData.TERRAIN_TRANSFORM_UBO_SIZE,
+                    GpuBuffer.USAGE_UNIFORM,
+                    16
+            );
+        }
+        return this.subLevelTerrainUniforms;
+    }
+
+    private DynamicGpuDataStorageMapped<DynamicGpuData.ChunkSectionInfo> getOrCreateChunkSectionUniforms() {
+        if (this.subLevelChunkSectionUniforms == null) {
+            this.subLevelChunkSectionUniforms = new DynamicGpuDataStorageMapped<>(
+                    "Sable SubLevel Chunk Sections UBO",
+                    DynamicGpuData.CHUNK_SECTION_UBO_SIZE,
+                    GpuBuffer.USAGE_UNIFORM,
+                    64
+            );
+        }
+        return this.subLevelChunkSectionUniforms;
     }
 
     /**
@@ -117,6 +146,12 @@ public class VanillaSubLevelRenderDispatcher implements SubLevelRenderDispatcher
             final int textureAtlasWidth,
             final int textureAtlasHeight) {
         this.preparedChunkRenders.clear();
+        if (this.subLevelTerrainUniforms != null) {
+            this.subLevelTerrainUniforms.endFrame();
+        }
+        if (this.subLevelChunkSectionUniforms != null) {
+            this.subLevelChunkSectionUniforms.endFrame();
+        }
 
         final ProfilerFiller profiler = Profiler.get();
         profiler.push("sublevel_prepare_chunks");
@@ -127,7 +162,15 @@ public class VanillaSubLevelRenderDispatcher implements SubLevelRenderDispatcher
             }
 
             final ChunkSectionsToRender batch = chunkedRenderData.prepareChunkRender(
-                    modelView, cameraX, cameraY, cameraZ, respectTranslucentOrder, textureAtlasWidth, textureAtlasHeight
+                    modelView,
+                    cameraX,
+                    cameraY,
+                    cameraZ,
+                    respectTranslucentOrder,
+                    textureAtlasWidth,
+                    textureAtlasHeight,
+                    this.getOrCreateTerrainUniforms(),
+                    this.getOrCreateChunkSectionUniforms()
             );
             if (batch != null) {
                 this.preparedChunkRenders.add(batch);
@@ -280,5 +323,13 @@ public class VanillaSubLevelRenderDispatcher implements SubLevelRenderDispatcher
     @Override
     public void free() {
         this.preparedChunkRenders.clear();
+        if (this.subLevelTerrainUniforms != null) {
+            this.subLevelTerrainUniforms.close();
+            this.subLevelTerrainUniforms = null;
+        }
+        if (this.subLevelChunkSectionUniforms != null) {
+            this.subLevelChunkSectionUniforms.close();
+            this.subLevelChunkSectionUniforms = null;
+        }
     }
 }

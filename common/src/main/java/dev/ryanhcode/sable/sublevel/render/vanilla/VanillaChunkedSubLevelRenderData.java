@@ -23,6 +23,7 @@ import net.minecraft.client.Camera;
 import net.minecraft.client.PrioritizeChunkUpdates;
 import net.minecraft.client.renderer.BindGroupLayouts;
 import net.minecraft.client.renderer.DynamicGpuData;
+import net.minecraft.client.renderer.DynamicGpuDataStorageMapped;
 import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
 import net.minecraft.client.renderer.chunk.ChunkSectionsToRender;
 import net.minecraft.client.renderer.chunk.CompiledSectionMesh;
@@ -288,7 +289,9 @@ public class VanillaChunkedSubLevelRenderData implements SubLevelRenderData {
             final double camZ,
             final boolean respectTranslucentOrder,
             final int textureAtlasWidth,
-            final int textureAtlasHeight) {
+            final int textureAtlasHeight,
+            final DynamicGpuDataStorageMapped<DynamicGpuData.TerrainTransform> terrainUniforms,
+            final DynamicGpuDataStorageMapped<DynamicGpuData.ChunkSectionInfo> chunkSectionUniforms) {
         if (this.allRenderSections.isEmpty()) {
             return null;
         }
@@ -454,8 +457,8 @@ public class VanillaChunkedSubLevelRenderData implements SubLevelRenderData {
 
         modelViewMatrix.mul(TRANSFORM, MODEL_MATRIX);
 
-        final GpuBufferSlice terrainTransformUbo = RenderSystem.getDynamicUniforms().writeTerrainTransform(MODEL_MATRIX, textureAtlasWidth, textureAtlasHeight);
-        final GpuBufferSlice[] chunkSectionInfos = RenderSystem.getDynamicUniforms().writeChunkSections(sectionInfos.toArray(new DynamicGpuData.ChunkSectionInfo[0]));
+        final GpuBufferSlice terrainTransformUbo = terrainUniforms.writeData(new DynamicGpuData.TerrainTransform(new Matrix4f(MODEL_MATRIX), textureAtlasWidth, textureAtlasHeight));
+        final GpuBufferSlice[] chunkSectionInfos = chunkSectionUniforms.writeData(sectionInfos.toArray(new DynamicGpuData.ChunkSectionInfo[0]));
         final RenderSystem.AutoStorageIndexBuffer autoIndices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         if (largestIndexCount != 0) {
             autoIndices.requestIndexCount(largestIndexCount);
