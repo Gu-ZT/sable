@@ -17,7 +17,9 @@ import org.jetbrains.annotations.ApiStatus;
 @Config(name = Sable.MOD_ID, type = ModConfig.Type.SYNCED, screenStyle = ConfigScreenStyle.SIDEBAR)
 public final class SableServerConfig {
 
-    public static SableServerConfig INSTANCE = new SableServerConfig();
+    public static SableServerConfig get() {
+        return SableConfigs.SERVER;
+    }
 
     @Comment("How many times the physics simulation is stepped in every game tick. Higher values increase accuracy at the cost of performance.")
     @BoundedDiscrete(min = 1, max = 10)

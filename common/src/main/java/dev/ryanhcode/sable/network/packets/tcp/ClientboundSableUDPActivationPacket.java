@@ -41,7 +41,7 @@ public record ClientboundSableUDPActivationPacket(UUID uuid) implements SableTCP
 
     @Override
     public void handleOnClient(final Player player) {
-        if (!SableClientConfig.INSTANCE.client.attemptUdpNetworking) {
+        if (!SableClientConfig.get().client.attemptUdpNetworking) {
             Sable.LOGGER.info("Received UDP authentication request, ignoring due to disabled attempt_udp_networking config");
             return;
         }

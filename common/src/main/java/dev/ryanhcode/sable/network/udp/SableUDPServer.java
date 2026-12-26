@@ -69,7 +69,7 @@ public class SableUDPServer {
      * @return if UDP packets can be sent to the player
      */
     public boolean isConnectedTo(final ServerPlayer player) {
-        if (!SableConfig.INSTANCE.networking.attemptUdpNetworking) {
+        if (!SableConfig.get().networking.attemptUdpNetworking) {
             return false;
         }
 
@@ -160,7 +160,7 @@ public class SableUDPServer {
         this.udpAuthStates.put(player.connection.connection, authState);
 
         // Send the token to the client
-        if (SableConfig.INSTANCE.networking.attemptUdpNetworking) {
+        if (SableConfig.get().networking.attemptUdpNetworking) {
             player.connection.send(new ClientboundCustomPayloadPacket(new ClientboundSableUDPActivationPacket(token)));
         }
     }

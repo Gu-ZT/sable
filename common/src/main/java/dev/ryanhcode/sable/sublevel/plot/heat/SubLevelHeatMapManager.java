@@ -80,7 +80,7 @@ public class SubLevelHeatMapManager {
      * Ticks the heatmap manager, performing {@link SableConfig#SUB_LEVEL_SPLITTING_HEATMAP_STEPS_PER_TICK} steps
      */
     public void tick() {
-        final int steps = SableConfig.INSTANCE.subLevel.subLevelSplittingHeatmapSteps;
+        final int steps = SableConfig.get().subLevel.subLevelSplittingHeatmapSteps;
         for (int i = 0; i < steps; i++) {
             if (this.step()) break;
         }

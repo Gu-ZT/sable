@@ -26,7 +26,7 @@ public class MouseHandlerMixin {
         if (cameraType == SableCameraTypes.SUB_LEVEL_VIEW || cameraType == SableCameraTypes.SUB_LEVEL_VIEW_UNLOCKED) {
             final CameraZoomExtension extension = ((CameraZoomExtension) this.minecraft.gameRenderer.mainCamera());
 
-            extension.sable$setZoomAmount((float) (extension.sable$getZoomAmount() - wheel * SableClientConfig.INSTANCE.client.zoomSensitivity));
+            extension.sable$setZoomAmount((float) (extension.sable$getZoomAmount() - wheel * SableClientConfig.get().client.zoomSensitivity));
             return;
         }
 

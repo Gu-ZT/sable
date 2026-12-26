@@ -5,6 +5,7 @@ import dev.anvilcraft.lib.v2.integration.IntegrationManager;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.SableCommonEvents;
 import dev.ryanhcode.sable.SableConfig;
+import dev.ryanhcode.sable.SableConfigs;
 import dev.ryanhcode.sable.SableServerConfig;
 import dev.ryanhcode.sable.api.command.SubLevelArgumentType;
 import dev.ryanhcode.sable.api.physics.force.ForceGroups;
@@ -69,8 +70,8 @@ public final class SableNeoForge {
         argumentTypes.register("vec3_absolute", () -> Vec3ArgumentAbsolute.TYPE);
         argumentTypes.register(modBus);
 
-        SableConfig.INSTANCE = ConfigManager.register(Sable.MOD_ID, SableConfig::new);
-        SableServerConfig.INSTANCE = ConfigManager.register(Sable.MOD_ID, SableServerConfig::new);
+        SableConfigs.COMMON = ConfigManager.register(Sable.MOD_ID, SableConfig::new);
+        SableConfigs.SERVER = ConfigManager.register(Sable.MOD_ID, SableServerConfig::new);
         modBus.addListener(EventPriority.LOW, (ModConfigEvent.Reloading event) -> SableServerConfig.onReload());
 
         INTEGRATIONS.compileContent();

@@ -4,6 +4,7 @@ import dev.anvilcraft.lib.v2.config.ConfigManager;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.SableClient;
 import dev.ryanhcode.sable.SableClientConfig;
+import dev.ryanhcode.sable.SableConfigs;
 import dev.ryanhcode.sable.physics.config.FloatingBlockMaterialDataHandler;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.SubLevelRenderDispatcher;
 import net.neoforged.api.distmarker.Dist;
@@ -24,7 +25,7 @@ public final class SableNeoForgeClient {
 
         SableClient.init();
 
-        SableClientConfig.INSTANCE = ConfigManager.register(Sable.MOD_ID, SableClientConfig::new);
+        SableConfigs.CLIENT = ConfigManager.register(Sable.MOD_ID, SableClientConfig::new);
         modBus.addListener(EventPriority.LOW, (ModConfigEvent.Loading event) -> SableClientConfig.onUpdate(false));
         modBus.addListener(EventPriority.LOW, (ModConfigEvent.Reloading event) -> SableClientConfig.onUpdate(true));
         neoBus.<ClientPlayerNetworkEvent.LoggingOut>addListener(event -> {

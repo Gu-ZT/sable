@@ -23,7 +23,7 @@ public class ChunkBorderRendererMixin {
 
     @Inject(at = @At("HEAD"), method = "emitGizmos", cancellable = true)
     public void sable$emitLoadedChunkGizmos(final double camX, final double camY, final double camZ, final DebugValueAccess debugValues, final Frustum frustum, final float partialTicks, final CallbackInfo ci) {
-        if (SableClientConfig.INSTANCE.rendering.debugDrawLoadedChunks) {
+        if (SableClientConfig.get().rendering.debugDrawLoadedChunks) {
             ci.cancel();
             final Minecraft minecraft = Minecraft.getInstance();
             final ClientLevel level = minecraft.level;

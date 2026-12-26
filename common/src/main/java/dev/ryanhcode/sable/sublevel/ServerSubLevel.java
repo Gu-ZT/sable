@@ -225,13 +225,13 @@ public class ServerSubLevel extends SubLevel implements PhysicsPipelineBody {
 
         final BoundingBox3dc bounds = this.boundingBox();
 
-        if (!this.isRemoved() && (bounds.minY() < SableConfig.INSTANCE.subLevel.subLevelRemoveMin || bounds.maxY() > SableConfig.INSTANCE.subLevel.subLevelRemoveMax)) {
+        if (!this.isRemoved() && (bounds.minY() < SableConfig.get().subLevel.subLevelRemoveMin || bounds.maxY() > SableConfig.get().subLevel.subLevelRemoveMax)) {
             Sable.LOGGER.info("Sub-level {} has an extreme Y coordinate range, removing", this);
             this.markRemoved();
             return;
         }
 
-        if (SableConfig.INSTANCE.subLevel.subLevelSplitting) {
+        if (SableConfig.get().subLevel.subLevelSplitting) {
             this.heatMapManager.tick();
         }
     }

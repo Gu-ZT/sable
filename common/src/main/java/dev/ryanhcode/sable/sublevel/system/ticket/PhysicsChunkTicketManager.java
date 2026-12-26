@@ -86,7 +86,7 @@ public class PhysicsChunkTicketManager {
 
         final LongOpenHashSet unloadedChunks = new LongOpenHashSet();
 
-        final boolean cannotUnloadPlayerInhabited = SableConfig.INSTANCE.subLevel.subLevelsWithPlayersCannotUnload;
+        final boolean cannotUnloadPlayerInhabited = SableConfig.get().subLevel.subLevelsWithPlayersCannotUnload;
 
         final BoundingBox3d b = new BoundingBox3d();
         final BoundingBox3d b2 = new BoundingBox3d();

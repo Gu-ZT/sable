@@ -33,6 +33,6 @@ public class PhysicsConfigData {
     public int substepsPerTick = 2;
 
     public void updateFromConfig() {
-        this.substepsPerTick = SableServerConfig.INSTANCE.subLevelSubstepsPerTick;
+        this.substepsPerTick = SableServerConfig.get().subLevelSubstepsPerTick;
     }
 }

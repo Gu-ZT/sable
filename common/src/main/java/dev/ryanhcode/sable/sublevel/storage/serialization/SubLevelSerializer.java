@@ -179,12 +179,12 @@ public class SubLevelSerializer {
 
         if (tag.contains("linear_velocity")) {
             linearVelocity = SableNBTUtils.readVector3d(tag.getCompoundOrEmpty("linear_velocity"))
-                    .mul(SableConfig.INSTANCE.subLevel.velocityRetainedOnLoad);
+                    .mul(SableConfig.get().subLevel.velocityRetainedOnLoad);
         }
 
         if (tag.contains("angular_velocity")) {
             angularVelocity = SableNBTUtils.readVector3d(tag.getCompoundOrEmpty("angular_velocity"))
-                    .mul(SableConfig.INSTANCE.subLevel.velocityRetainedOnLoad);
+                    .mul(SableConfig.get().subLevel.velocityRetainedOnLoad);
         }
 
         physicsSystem.getPipeline().addLinearAndAngularVelocity(subLevel, linearVelocity, angularVelocity);

@@ -198,7 +198,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
      * Saves the whole holding chunk map to disk.
      */
     public void saveAll() {
-        if (SableConfig.INSTANCE.logging.subLevelSavingLogMessage) {
+        if (SableConfig.get().logging.subLevelSavingLogMessage) {
             Sable.LOGGER.info("Saving sub-levels for level '{}'/{}", this.level, this.level.dimension().identifier());
         }
 
@@ -543,7 +543,7 @@ public class SubLevelHoldingChunkMap implements AutoCloseable {
      * Ticks the holding chunk map, checking for sub-levels that are ready to be loaded.
      */
     public void processChanges() {
-        this.verboseLogging = SableConfig.INSTANCE.logging.verboseSerializationLogging;
+        this.verboseLogging = SableConfig.get().logging.verboseSerializationLogging;
         this.processUnloads();
 
         final Object2ObjectMap<UUID, HoldingSubLevel> readySubLevels = new Object2ObjectOpenHashMap<>();

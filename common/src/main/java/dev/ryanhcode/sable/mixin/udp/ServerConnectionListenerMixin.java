@@ -47,7 +47,7 @@ public class ServerConnectionListenerMixin implements ServerConnectionListenerEx
 
     @Inject(method = "startTcpServerListener", at = @At("HEAD"))
     private void sable$startTcpServerListener(final InetAddress inetAddress, final int port, final CallbackInfo ci) {
-        if (SableConfig.INSTANCE.networking.disableUdpPipeline) {
+        if (SableConfig.get().networking.disableUdpPipeline) {
             return;
         }
 
@@ -84,7 +84,7 @@ public class ServerConnectionListenerMixin implements ServerConnectionListenerEx
 
     @Inject(method = "startMemoryChannel", at = @At("TAIL"))
     private void sable$startMemoryChannel(final CallbackInfoReturnable<SocketAddress> cir) {
-        if (SableConfig.INSTANCE.networking.disableUdpPipeline) {
+        if (SableConfig.get().networking.disableUdpPipeline) {
             return;
         }
 

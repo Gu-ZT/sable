@@ -23,7 +23,9 @@ import org.jetbrains.annotations.ApiStatus;
 @Config(name = Sable.MOD_ID, type = ModConfig.Type.CLIENT, screenStyle = ConfigScreenStyle.SIDEBAR)
 public final class SableClientConfig {
 
-    public static SableClientConfig INSTANCE = new SableClientConfig();
+    public static SableClientConfig get() {
+        return SableConfigs.CLIENT;
+    }
 
     @CollapsibleObject
     @Comment("Sub-level client rendering settings")
@@ -67,7 +69,7 @@ public final class SableClientConfig {
 
     @ApiStatus.Internal
     public static void onUpdate(final boolean notify) {
-        final RenderingSettings r = INSTANCE.rendering;
+        final RenderingSettings r = get().rendering;
         boolean reloadChunks = false;
 
         if (SableDynamicDirectionalShading.isEnabled() != r.subLevelDynamicShading) {
@@ -84,11 +86,15 @@ public final class SableClientConfig {
         }
 
         final SubLevelRenderer.SelectedRenderer selected = r.selectedRenderer;
-        Minecraft.getInstance().execute(() -> SubLevelRenderer.setImpl(selected));
+        final Minecraft mc = Minecraft.getInstance();
+        if (mc != null) {
+            mc.execute(() -> SubLevelRenderer.setImpl(selected));
+        } else {
+            SubLevelRenderer.setImpl(selected);
+        }
 
-        if (notify && reloadChunks) {
-            Minecraft.getInstance().execute(() -> {
-                final Minecraft mc = Minecraft.getInstance();
+        if (notify && reloadChunks && mc != null) {
+            mc.execute(() -> {
                 final ClientLevel level = mc.level;
                 if (level != null) {
                     mc.levelRenderer.invalidateCompiledGeometry(level, mc.options, mc.gameRenderer.mainCamera(), mc.getBlockColors());

@@ -423,7 +423,7 @@ public class SubLevelPhysicsSystem implements SubLevelObserver {
             return false;
         }
 
-        final int newCooldown = Math.max(SableConfig.INSTANCE.punching.subLevelPunchCooldownTicks, cooldownAttempt);
+        final int newCooldown = Math.max(SableConfig.get().punching.subLevelPunchCooldownTicks, cooldownAttempt);
         this.punchCooldowns.put(player, newCooldown);
         return true;
     }

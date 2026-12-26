@@ -11,7 +11,9 @@ import net.neoforged.fml.config.ModConfig;
 @Config(name = Sable.MOD_ID, type = ModConfig.Type.LOCAL, screenStyle = ConfigScreenStyle.SIDEBAR)
 public final class SableConfig {
 
-    public static SableConfig INSTANCE = new SableConfig();
+    public static SableConfig get() {
+        return SableConfigs.COMMON;
+    }
 
     @CollapsibleObject
     @Comment("Sub-level simulation, splitting, tracking, and lifecycle settings")
