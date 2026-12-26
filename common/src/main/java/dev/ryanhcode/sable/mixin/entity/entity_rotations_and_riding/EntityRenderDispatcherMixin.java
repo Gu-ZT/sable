@@ -20,6 +20,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Collections;
@@ -33,10 +34,32 @@ import java.util.WeakHashMap;
 public class EntityRenderDispatcherMixin {
 
     @Unique
-    private final Map<EntityRenderState, Quaternionf> sable$orientations = Collections.synchronizedMap(new WeakHashMap<>());
+    private Map<EntityRenderState, Quaternionf> sable$orientations;
 
     @Unique
-    private final Map<EntityRenderState, double[]> sable$offsets = Collections.synchronizedMap(new WeakHashMap<>());
+    private Map<EntityRenderState, double[]> sable$offsets;
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void sable$initMaps(final CallbackInfo ci) {
+        this.sable$orientations = Collections.synchronizedMap(new WeakHashMap<>());
+        this.sable$offsets = Collections.synchronizedMap(new WeakHashMap<>());
+    }
+
+    @Unique
+    private Map<EntityRenderState, Quaternionf> sable$getOrientations() {
+        if (this.sable$orientations == null) {
+            this.sable$orientations = Collections.synchronizedMap(new WeakHashMap<>());
+        }
+        return this.sable$orientations;
+    }
+
+    @Unique
+    private Map<EntityRenderState, double[]> sable$getOffsets() {
+        if (this.sable$offsets == null) {
+            this.sable$offsets = Collections.synchronizedMap(new WeakHashMap<>());
+        }
+        return this.sable$offsets;
+    }
 
     @Inject(method = "extractEntity", at = @At("RETURN"))
     private <E extends Entity> void sable$extractRotation(final E entity, final float partialTicks, final CallbackInfoReturnable<EntityRenderState> cir) {
@@ -47,16 +70,16 @@ public class EntityRenderDispatcherMixin {
 
         final Quaterniond orientation = EntitySubLevelRotationHelper.getEntityOrientation(entity, x -> ((ClientSubLevel) x).renderPose(), partialTicks, EntitySubLevelRotationHelper.Type.ENTITY);
         if (orientation == null) {
-            this.sable$orientations.remove(state);
-            this.sable$offsets.remove(state);
+            this.sable$getOrientations().remove(state);
+            this.sable$getOffsets().remove(state);
             return;
         }
 
         final Vec3 eyeOffset = entity.getEyePosition().subtract(entity.position());
         final Vec3 offset = Sable.HELPER.getEyePositionInterpolated(entity, partialTicks).subtract(entity.getEyePosition(partialTicks));
 
-        this.sable$orientations.put(state, new Quaternionf(orientation));
-        this.sable$offsets.put(state, new double[]{offset.x, offset.y, offset.z, eyeOffset.x, eyeOffset.y, eyeOffset.z});
+        this.sable$getOrientations().put(state, new Quaternionf(orientation));
+        this.sable$getOffsets().put(state, new double[]{offset.x, offset.y, offset.z, eyeOffset.x, eyeOffset.y, eyeOffset.z});
     }
 
     @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
@@ -66,8 +89,8 @@ public class EntityRenderDispatcherMixin {
                                                                   final SubmitNodeCollector submitNodeCollector,
                                                                   final CameraRenderState camera,
                                                                   final Operation<Void> original) {
-        final Quaternionf orientation = this.sable$orientations.get(renderState);
-        final double[] offsets = this.sable$offsets.get(renderState);
+        final Quaternionf orientation = this.sable$getOrientations().get(renderState);
+        final double[] offsets = this.sable$getOffsets().get(renderState);
 
         if (orientation == null || offsets == null) {
             original.call(renderer, renderState, poseStack, submitNodeCollector, camera);

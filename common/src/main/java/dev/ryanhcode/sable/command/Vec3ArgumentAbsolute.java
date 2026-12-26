@@ -26,10 +26,11 @@ import static net.minecraft.commands.arguments.coordinates.WorldCoordinate.ERROR
 public class Vec3ArgumentAbsolute implements SerializableArgument.ContextFree<Vec3>
 {
     public static final SimpleCommandExceptionType ERROR_NOT_COMPLETE = new SimpleCommandExceptionType(Component.translatable("argument.pos3d.incomplete"));
-    public static final SerializableArgument.Type<Vec3ArgumentAbsolute> TYPE = SerializableArgument.singletonType(new Vec3ArgumentAbsolute());
+    public static final Vec3ArgumentAbsolute INSTANCE = new Vec3ArgumentAbsolute();
+    public static final SerializableArgument.Type<Vec3ArgumentAbsolute> TYPE = SerializableArgument.singletonType(INSTANCE);
 
     public static ArgumentType<Vec3> vec3() {
-        return new Vec3ArgumentAbsolute().toBrigadier();
+        return INSTANCE.toBrigadier();
     }
 
     @Override
