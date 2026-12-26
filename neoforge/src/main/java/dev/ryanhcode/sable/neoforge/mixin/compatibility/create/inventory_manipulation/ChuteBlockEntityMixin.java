@@ -12,8 +12,10 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.capabilities.Capabilities;
-import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 import org.joml.Vector3d;
 import org.spongepowered.asm.mixin.Mixin;
 
@@ -25,8 +27,8 @@ public abstract class ChuteBlockEntityMixin extends SmartBlockEntity {
 	}
 
 	@WrapMethod(method = "grabCapability")
-	public IItemHandler sable$grabCap(final Direction side, final Operation<IItemHandler> original) {
-		final IItemHandler handler = original.call(side);
+	public ResourceHandler<ItemResource> sable$grabCap(final Direction side, final Operation<ResourceHandler<ItemResource>> original) {
+		final ResourceHandler<ItemResource> handler = original.call(side);
 		if (handler != null) {
 			return handler;
 		}
@@ -48,7 +50,7 @@ public abstract class ChuteBlockEntityMixin extends SmartBlockEntity {
 		final Vector3d includSublevelDir = new Vector3d(mut);
 		return helper.runIncludingSubLevels(
 				level,
-				checkPos.getCenter(),
+				Vec3.atCenterOf(checkPos),
 				false,
 				parentSublevel,
 				(sublevel, pos) -> {
@@ -57,7 +59,7 @@ public abstract class ChuteBlockEntityMixin extends SmartBlockEntity {
 						sublevel.logicalPose().transformNormal(includSublevelDir);
 					}
 
-					return level.getCapability(Capabilities.ItemHandler.BLOCK, pos, Direction.getNearest(includSublevelDir.x, includSublevelDir.y, includSublevelDir.z));
+					return level.getCapability(Capabilities.Item.BLOCK, pos, Direction.getApproximateNearest(includSublevelDir.x, includSublevelDir.y, includSublevelDir.z));
 				}
 		);
 	}

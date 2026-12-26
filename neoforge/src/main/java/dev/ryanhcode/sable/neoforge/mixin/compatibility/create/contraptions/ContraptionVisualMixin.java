@@ -86,7 +86,7 @@ public abstract class ContraptionVisualMixin extends AbstractEntityVisual<Abstra
 
         this.contraptionMatrix.setIdentity();
         this.contraptionMatrix.translate(pos.x, pos.y, pos.z);
-        this.contraptionMatrix.mulPose(new Quaternionf(renderPose.orientation()));
+        this.contraptionMatrix.rotate(new Quaternionf(renderPose.orientation()));
         this.entity.applyLocalTransforms(this.contraptionMatrix, partialTick);
         this.embedding.transforms(this.contraptionMatrix.last().pose(), this.contraptionMatrix.last().normal());
 

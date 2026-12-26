@@ -1,4 +1,5 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.tracks;
+import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.content.trains.track.CurvedTrackDestroyPacket;
 import com.simibubi.create.content.trains.track.TrackBlockEntity;
@@ -13,7 +14,7 @@ public class CurvedTrackDestroyPacketMixin {
 
     @Redirect(method = "applySettings(Lnet/minecraft/server/level/ServerPlayer;Lcom/simibubi/create/content/trains/track/TrackBlockEntity;)V", at = @At(value = "INVOKE", target = "Lcom/simibubi/create/content/trains/track/TrackBlockEntity;getBlockPos()Lnet/minecraft/core/BlockPos;"))
     protected BlockPos sable$getWorldBlockPos(final TrackBlockEntity instance) {
-        return BlockPos.containing(Sable.HELPER.projectOutOfSubLevel(instance.getLevel(), instance.getBlockPos().getCenter()));
+        return BlockPos.containing(Sable.HELPER.projectOutOfSubLevel(instance.getLevel(), Vec3.atCenterOf(instance.getBlockPos())));
     }
 
 }

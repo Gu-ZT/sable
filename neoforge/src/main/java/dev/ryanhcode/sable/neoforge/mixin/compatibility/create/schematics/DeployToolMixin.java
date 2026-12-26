@@ -19,7 +19,7 @@ public abstract class DeployToolMixin extends SchematicToolBase {
     @WrapOperation(method = "renderTool", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V"))
     public void sable$manualTransformBB(final PoseStack instance, final double x, final double y, final double z, final Operation<Void> original, @Local(ordinal = 0) final int centerX, @Local(ordinal = 1) final int centerZ, @Local(argsOnly = true) final Vec3 camera) {
         SublevelRenderOffsetHelper.posePlotToProjected(Sable.HELPER.getContainingClient(this.selectedPos), instance);
-        final Vec3 trans = SublevelRenderOffsetHelper.translation(this.selectedPos.getCenter());
+        final Vec3 trans = SublevelRenderOffsetHelper.translation(Vec3.atCenterOf(this.selectedPos));
 
         original.call(instance, x - trans.x, y - trans.y, z - trans.z);
         ((AABBOutlineRenderingOptions) this.schematicHandler.getOutline()).sable$shouldTransform(false);

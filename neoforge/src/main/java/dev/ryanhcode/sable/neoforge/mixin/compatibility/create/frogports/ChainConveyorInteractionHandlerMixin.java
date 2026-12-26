@@ -9,9 +9,9 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import net.createmod.catnip.render.SuperRenderTypeBuffer;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.MultiBufferSource;
-import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaternionf;
@@ -62,11 +62,11 @@ public class ChainConveyorInteractionHandlerMixin {
      * @reason Take sub-levels into account
      */
     @Overwrite
-    public static void drawCustomBlockSelection(final PoseStack ms, final MultiBufferSource buffer, final Vec3 camera) {
+    public static void drawCustomBlockSelection(final PoseStack ms, final SuperRenderTypeBuffer buffer, final Vec3 camera) {
         if (selectedLift == null || selectedShape == null)
             return;
 
-        final VertexConsumer vb = buffer.getBuffer(RenderType.lines());
+        final VertexConsumer vb = buffer.getBuffer(RenderTypes.lines());
 
         ms.pushPose();
 
@@ -78,7 +78,7 @@ public class ChainConveyorInteractionHandlerMixin {
             final Pose3dc renderPose = clientSubLevel.renderPose();
             pos = renderPose.transformPosition(pos);
             ms.translate(pos.x() - camera.x, pos.y() - camera.y, pos.z() - camera.z);
-            ms.mulPose(new Quaternionf(renderPose.orientation()));
+            ms.rotate(new Quaternionf(renderPose.orientation()));
         } else {
             ms.translate(pos.x() - camera.x, pos.y() - camera.y, pos.z() - camera.z);
         }

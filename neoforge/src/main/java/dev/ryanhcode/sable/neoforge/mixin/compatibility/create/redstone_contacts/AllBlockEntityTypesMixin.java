@@ -3,7 +3,7 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.redstone_contact
 import com.simibubi.create.AllBlockEntityTypes;
 import com.simibubi.create.AllBlocks;
 import com.simibubi.create.foundation.data.CreateRegistrate;
-import com.tterrag.registrate.util.entry.BlockEntityEntry;
+import dev.anvilcraft.lib.v2.registrum.util.entry.BlockEntityEntry;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.redstone_contact.RedstoneContactBlockEntity;
 import dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.redstone_contact.RedstoneContactBlockEntityTypeGetter;
 import org.spongepowered.asm.mixin.Final;

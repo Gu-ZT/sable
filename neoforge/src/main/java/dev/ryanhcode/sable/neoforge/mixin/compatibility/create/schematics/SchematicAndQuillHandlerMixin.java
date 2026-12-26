@@ -63,7 +63,7 @@ public abstract class SchematicAndQuillHandlerMixin {
         if (this.firstPos != null) { //check sublevel and keep us in the plot
             final SubLevel selectedSublevel = Sable.HELPER.getContainingClient(this.firstPos);
 
-            Vec3 loc = instance.getBlockPos().getCenter();
+            Vec3 loc = Vec3.atCenterOf(instance.getBlockPos());
             final SubLevel hitSublevel = Sable.HELPER.getContainingClient(loc);
             if (hitSublevel != selectedSublevel) {
                 if (hitSublevel != null) {

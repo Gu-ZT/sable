@@ -1,4 +1,5 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.basin_interactions;
+import net.minecraft.world.phys.Vec3;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -36,7 +37,7 @@ public class BasinBlockEntityMixin extends BlockEntity {
         final Level level = this.getLevel();
         final BlockPos originalPos = this.getBlockPos().below();
         final ActiveSableCompanion helper = Sable.HELPER;
-        final BlazeBurnerBlock.HeatLevel heatLevel = helper.runIncludingSubLevels(level, originalPos.getCenter(), false, helper.getContaining(level, originalPos), (subLevel, pos) -> {
+        final BlazeBurnerBlock.HeatLevel heatLevel = helper.runIncludingSubLevels(level, Vec3.atCenterOf(originalPos), false, helper.getContaining(level, originalPos), (subLevel, pos) -> {
             final BlazeBurnerBlock.HeatLevel internalHeat = BasinBlockEntity.getHeatLevelOf(level.getBlockState(pos));
 
             if (internalHeat != BlazeBurnerBlock.HeatLevel.NONE) {
@@ -54,7 +55,7 @@ public class BasinBlockEntityMixin extends BlockEntity {
     @WrapOperation(method = "*", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
     public BlockEntity sable$accountForSubLevels(final Level level, final BlockPos pos, final Operation<BlockEntity> original) {
         final ActiveSableCompanion helper = Sable.HELPER;
-        return helper.runIncludingSubLevels(level, pos.getCenter(), true, helper.getContaining(level, pos), (subLevel, internalPos) -> original.call(level, internalPos));
+        return helper.runIncludingSubLevels(level, Vec3.atCenterOf(pos), true, helper.getContaining(level, pos), (subLevel, internalPos) -> original.call(level, internalPos));
     }
 
 }

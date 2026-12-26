@@ -20,8 +20,8 @@ import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import net.createmod.catnip.math.VecHelper;
 import net.minecraft.core.BlockPos;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
@@ -122,7 +122,7 @@ public abstract class AbstractContraptionEntityMixin extends Entity implements K
      */
     @Overwrite
     @Override
-    public CompoundTag saveWithoutId(final CompoundTag nbt) {
+    public void saveWithoutId(final ValueOutput output) {
         final Vec3 vec = this.position();
         final List<Entity> passengers = this.getPassengers();
 
@@ -142,8 +142,7 @@ public abstract class AbstractContraptionEntityMixin extends Entity implements K
             entity.removalReason = null;
         }
 
-        final CompoundTag tag = super.saveWithoutId(nbt);
-        return tag;
+        super.saveWithoutId(output);
     }
 
     @Unique
@@ -162,7 +161,7 @@ public abstract class AbstractContraptionEntityMixin extends Entity implements K
             this.sable$localBounds.expandTo(blockPos.getX(), blockPos.getY(), blockPos.getZ());
 
             if (state.getBlock() instanceof final BlockSubLevelLiftProvider prov) {
-                final BlockSubLevelLiftProvider.LiftProviderContext context = new BlockSubLevelLiftProvider.LiftProviderContext(blockPos, state, Vec3.atLowerCornerOf(prov.sable$getNormal(state).getNormal()));
+                final BlockSubLevelLiftProvider.LiftProviderContext context = new BlockSubLevelLiftProvider.LiftProviderContext(blockPos, state, Vec3.atLowerCornerOf(prov.sable$getNormal(state).getUnitVec3i()));
                 this.sable$liftProviderContexts.put(blockPos, context);
             }
             if (PhysicsBlockPropertyHelper.getFloatingMaterial(state) != null)

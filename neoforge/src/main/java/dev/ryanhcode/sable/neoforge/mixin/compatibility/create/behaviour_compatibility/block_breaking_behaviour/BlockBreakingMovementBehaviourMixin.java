@@ -39,7 +39,7 @@ public abstract class BlockBreakingMovementBehaviourMixin implements MovementBeh
             original.call(context, pos);
 
             if (!context.stall) {
-                final Vec3 localCenter = context.localPos.getCenter();
+                final Vec3 localCenter = Vec3.atCenterOf(context.localPos);
                 final Vec3 sublevelLocalCenter = context.contraption.entity.toGlobalVector(localCenter, 1);
                 final Vec3 subLevelLocalDir = context.rotation.apply(this.getActiveAreaOffset(context));
 
@@ -68,7 +68,7 @@ public abstract class BlockBreakingMovementBehaviourMixin implements MovementBeh
             }
 
             //project our position into the target's plot
-            final SubLevel targetSublevel = Sable.HELPER.getContaining(context.world, NbtUtils.readBlockPos(context.data, "BreakingPos").orElseThrow());
+            final SubLevel targetSublevel = Sable.HELPER.getContaining(context.world, context.data.read("BreakingPos", BlockPos.CODEC).orElseThrow());
             if (targetSublevel != null) {
                 targetSublevel.logicalPose().transformPositionInverse(checkPos);
             }
@@ -93,9 +93,9 @@ public abstract class BlockBreakingMovementBehaviourMixin implements MovementBeh
             return;
         }
 
-        final Vec3 sublevelLocalCenter = context.contraption.entity.toGlobalVector(context.localPos.getCenter(), 1);
-        if (data.contains("ProjectedPos") && Sable.HELPER.distanceSquaredWithSubLevels(context.world, VecHelper.readNBT(data.getList("ProjectedPos", Tag.TAG_DOUBLE)), sublevelLocalCenter) > 2*2) {
-            final BlockPos blockPos = NbtUtils.readBlockPos(data, "BreakingPos").orElse(null);
+        final Vec3 sublevelLocalCenter = context.contraption.entity.toGlobalVector(Vec3.atCenterOf(context.localPos), 1);
+        if (data.contains("ProjectedPos") && Sable.HELPER.distanceSquaredWithSubLevels(context.world, VecHelper.readNBT(data.getListOrEmpty("ProjectedPos")), sublevelLocalCenter) > 2*2) {
+            final BlockPos blockPos = data.read("BreakingPos", BlockPos.CODEC).orElse(null);
 
             data.remove("Progress");
             data.remove("TicksUntilNextProgress");
@@ -106,7 +106,7 @@ public abstract class BlockBreakingMovementBehaviourMixin implements MovementBeh
 
             context.stall = false;
             if (blockPos != null) {
-                context.world.destroyBlockProgress(data.getInt("BreakerId"), blockPos, -1);
+                context.world.destroyBlockProgress(data.getIntOr("BreakerId", 0), blockPos, -1);
             }
 
             ci.cancel();

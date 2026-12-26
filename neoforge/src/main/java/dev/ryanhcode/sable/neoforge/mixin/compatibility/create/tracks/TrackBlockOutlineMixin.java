@@ -89,7 +89,7 @@ public class TrackBlockOutlineMixin {
 
         final Vec3 localPos = subLevel.renderPose().transformPosition(Vec3.atLowerCornerOf(pos));
         instance.translate(localPos.x - camPos.x, localPos.y - camPos.y, localPos.z - camPos.z);
-        instance.mulPose(new Quaternionf(subLevel.renderPose().orientation()));
+        instance.rotate(new Quaternionf(subLevel.renderPose().orientation()));
     }
 
     /**

@@ -39,8 +39,8 @@ public abstract class BlockBreakingKineticBlockEntityMixin extends BlockEntity {
 			return SubLevelBlockBreakingUtility.findBreakingPos((pos, state) -> this.canBreak(state, state.getDestroySpeed(this.level, pos)),
 					Sable.HELPER.getContaining(this),
 					this.getLevel(),
-					Vec3.atLowerCornerOf(this.getBlockState().getValue(SawBlock.FACING).getNormal()),
-					this.getBlockPos().getCenter(),
+					Vec3.atLowerCornerOf(this.getBlockState().getValue(SawBlock.FACING).getUnitVec3i()),
+					Vec3.atCenterOf(this.getBlockPos()),
 					breakingPos);
 		} else {
 			return breakingPos;

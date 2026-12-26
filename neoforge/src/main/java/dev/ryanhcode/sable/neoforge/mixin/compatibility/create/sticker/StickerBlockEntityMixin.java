@@ -300,21 +300,21 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
     @Inject(method = "read", at = @At("TAIL"))
     public void read(final CompoundTag compound, final HolderLookup.Provider registries, final boolean clientPacket, final CallbackInfo ci) {
         if (clientPacket) {
-            this.sable$hasConstraint = compound.getBoolean("SableHasConstraint");
+            this.sable$hasConstraint = compound.getBooleanOr("SableHasConstraint", false);
         } else {
-            if (compound.contains("SableConstraint", CompoundTag.TAG_COMPOUND)) {
-                final CompoundTag constraint = compound.getCompound("SableConstraint");
-                final BlockPos thisPos = new BlockPos(constraint.getInt("ThisX"), constraint.getInt("ThisY"), constraint.getInt("ThisZ"));
+            if (compound.getCompound("SableConstraint").isPresent()) {
+                final CompoundTag constraint = compound.getCompoundOrEmpty("SableConstraint");
+                final BlockPos thisPos = new BlockPos(constraint.getIntOr("ThisX", 0), constraint.getIntOr("ThisY", 0), constraint.getIntOr("ThisZ", 0));
 
                 if (!Objects.equals(this.getBlockPos(), thisPos)) {
                     this.sable$removeConstraint();
                     return;
                 }
 
-                this.sable$attachedPos = new BlockPos(constraint.getInt("X"), constraint.getInt("Y"), constraint.getInt("Z"));
-                this.sable$constraintPos1 = new Vector3d(constraint.getDouble("FromX"), constraint.getDouble("FromY"), constraint.getDouble("FromZ"));
-                this.sable$constraintPos2 = new Vector3d(constraint.getDouble("ToX"), constraint.getDouble("ToY"), constraint.getDouble("ToZ"));
-                this.sable$constraintOrientation = new Quaterniond(constraint.getDouble("QuatX"), constraint.getDouble("QuatY"), constraint.getDouble("QuatZ"), constraint.getDouble("QuatW"));
+                this.sable$attachedPos = new BlockPos(constraint.getIntOr("X", 0), constraint.getIntOr("Y", 0), constraint.getIntOr("Z", 0));
+                this.sable$constraintPos1 = new Vector3d(constraint.getDoubleOr("FromX", 0.0), constraint.getDoubleOr("FromY", 0.0), constraint.getDoubleOr("FromZ", 0.0));
+                this.sable$constraintPos2 = new Vector3d(constraint.getDoubleOr("ToX", 0.0), constraint.getDoubleOr("ToY", 0.0), constraint.getDoubleOr("ToZ", 0.0));
+                this.sable$constraintOrientation = new Quaterniond(constraint.getDoubleOr("QuatX", 0.0), constraint.getDoubleOr("QuatY", 0.0), constraint.getDoubleOr("QuatZ", 0.0), constraint.getDoubleOr("QuatW", 1.0));
             } else {
                 this.sable$attachedPos = null;
                 this.sable$constraintPos1 = null;

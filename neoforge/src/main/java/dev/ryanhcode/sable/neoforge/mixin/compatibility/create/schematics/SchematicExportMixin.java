@@ -12,8 +12,10 @@ import dev.ryanhcode.sable.companion.math.*;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.util.SableNBTUtils;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.structure.BoundingBox;
@@ -30,12 +32,13 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.UUID;
 
 @Mixin(SchematicExport.class)
 public class SchematicExportMixin {
 
-    @Inject(method = "saveSchematic", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/levelgen/structure/templatesystem/StructureTemplate;fillFromWorld(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Lnet/minecraft/core/Vec3i;ZLnet/minecraft/world/level/block/Block;)V", shift = At.Shift.BEFORE))
+    @Inject(method = "saveSchematic", at = @At("HEAD"))
     private static void sable$saveSchematic(final Path dir,
                                             final String fileName,
                                             final boolean overwrite,
@@ -117,15 +120,15 @@ public class SchematicExportMixin {
             final BlockPos origin = new BlockPos(plotBounds.minX(), plotBounds.minY(), plotBounds.minZ());
             final BlockPos bounds = new BlockPos(size.x() + 1, size.y() + 1, size.z() + 1);
 
-            final StructureTemplate structure = new StructureTemplate();
-            structure.fillFromWorld(level, origin, bounds, true, Blocks.AIR);
+            if (!(level instanceof final ServerLevel serverLevel)) continue;
+            final StructureTemplate structure = StructureTemplate.createFromWorld(serverLevel, origin, bounds, "", true, List.of(Blocks.AIR));
             final CompoundTag subLevelData = structure.save(new CompoundTag());
             SchematicAndQuillItem.replaceStructureVoidWithAir(subLevelData);
             SchematicAndQuillItem.clampGlueBoxes(level, new AABB(Vec3.atLowerCornerOf(origin), Vec3.atLowerCornerOf(origin.offset(bounds))), subLevelData);
 
             final SubLevelSchematicSerializationContext.SchematicMapping mapping = context.getMapping(subLevel);
 
-            subLevelData.putUUID("uuid", mapping.newUUID());
+            subLevelData.store("uuid", UUIDUtil.CODEC, mapping.newUUID());
             subLevelData.put("position", SableNBTUtils.writeVector3d(mapping.newCorner()));
             subLevelData.put("orientation", SableNBTUtils.writeQuaternion(mapping.newOrientation()));
 

@@ -51,7 +51,7 @@ public abstract class NozzleHoveringMixin extends SmartBlockEntity implements Bl
         final ActiveSableCompanion helper = Sable.HELPER;
         if (helper.getContaining(this) != null && this.pushing) {
 			final Vec3 blockCorner = Vec3.atLowerCornerOf(this.getBlockPos());
-			final Couple<Vec3> ray = this.sable$rayPoints.get(this.level.random.nextInt(this.sable$rayPoints.size()));
+			final Couple<Vec3> ray = this.sable$rayPoints.get(this.level.getRandom().nextInt(this.sable$rayPoints.size()));
 			final Vec3 start = ray.getFirst().add(blockCorner);
 			final Vec3 end = ray.getSecond().add(blockCorner);
 			final ClipContext context = new ClipContext(

@@ -32,7 +32,7 @@ public abstract class ChainConveyorBlockEntityMixin extends SmartBlockEntity {
             return original.call(instance);
         }
 
-        final Vec3 frogPos = instance.getBlockPos().getCenter();
+        final Vec3 frogPos = Vec3.atCenterOf(instance.getBlockPos());
 
         final int maxRange = AllConfigs.server().logistics.packagePortRange.get() + 2;
         return original.call(instance) || Sable.HELPER.distanceSquaredWithSubLevels(instance.getLevel(), packagePos, frogPos) > maxRange * maxRange;
@@ -46,7 +46,7 @@ public abstract class ChainConveyorBlockEntityMixin extends SmartBlockEntity {
             return;
         }
 
-        final Vec3 frogPos = this.worldPosition.offset(entry.getKey()).getCenter();
+        final Vec3 frogPos = Vec3.atCenterOf(this.worldPosition.offset(entry.getKey()));
 
         final int maxRange = AllConfigs.server().logistics.packagePortRange.get() + 2;
 

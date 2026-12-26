@@ -60,9 +60,9 @@ public abstract class AirCurrentMixin {
             final Vector3d nonIntFlow = JOMLConversion.atLowerCornerOf(flow);
             subLevel.logicalPose().transformNormal(nonIntFlow);
 
-            final double xIn = Mth.clamp((double) ((float) nonIntFlow.get(0) * acceleration) - previousMotion.x, -maxAcceleration, maxAcceleration);
-            final double yIn = Mth.clamp((double) ((float) nonIntFlow.get(1) * acceleration) - previousMotion.y, -maxAcceleration, maxAcceleration);
-            final double zIn = Mth.clamp((double) ((float) nonIntFlow.get(2) * acceleration) - previousMotion.z, -maxAcceleration, maxAcceleration);
+            final double xIn = Math.clamp((double) ((float) nonIntFlow.get(0) * acceleration) - previousMotion.x, -maxAcceleration, maxAcceleration);
+            final double yIn = Math.clamp((double) ((float) nonIntFlow.get(1) * acceleration) - previousMotion.y, -maxAcceleration, maxAcceleration);
+            final double zIn = Math.clamp((double) ((float) nonIntFlow.get(2) * acceleration) - previousMotion.z, -maxAcceleration, maxAcceleration);
 
             original.call(instance, previousMotion.add(new Vec3(xIn, yIn, zIn).scale(0.125f)));
             return;

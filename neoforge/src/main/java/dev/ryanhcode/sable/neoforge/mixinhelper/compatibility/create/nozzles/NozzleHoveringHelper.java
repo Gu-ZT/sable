@@ -62,7 +62,7 @@ public class NozzleHoveringHelper {
 			final double endScaling = 8;
 			for (final boolean diagonal : Iterate.trueAndFalse) {
 				for (int i = 0; i < horizontalSamplePoints; i++) {
-					Vec3 start = Vec3.atLowerCornerOf(startingDir.getNormal()).scale(startScaling).add(0.5, 0.5, 0.5);
+					Vec3 start = Vec3.atLowerCornerOf(startingDir.getUnitVec3i()).scale(startScaling).add(0.5, 0.5, 0.5);
 					if (diagonal) {
 						final Direction.Axis axis;
 						final double angle;
@@ -83,7 +83,7 @@ public class NozzleHoveringHelper {
 				}
 			}
 
-			final Vec3 start = Vec3.atLowerCornerOf(facing.getNormal()).scale(startScaling).add(0.5, 0.5, 0.5);
+			final Vec3 start = Vec3.atLowerCornerOf(facing.getUnitVec3i()).scale(startScaling).add(0.5, 0.5, 0.5);
 			final Vec3 end = start.add(start.subtract(0.5, 0.5, 0.5).scale(endScaling));
 			rayPoints.add(Couple.create(start, end));
 
@@ -208,9 +208,9 @@ public class NozzleHoveringHelper {
 			}
 
 			final Vector3d offset = new Vector3d(
-					level.random.nextDouble() * 2 - 1,
-					level.random.nextDouble() * 2 - 1,
-					level.random.nextDouble() * 2 - 1
+					level.getRandom().nextDouble() * 2 - 1,
+					level.getRandom().nextDouble() * 2 - 1,
+					level.getRandom().nextDouble() * 2 - 1
 			);
 			projectOntoPlane(offset, normal, 1);
 			end.add(offset);
@@ -227,12 +227,12 @@ public class NozzleHoveringHelper {
 			level.addParticle(ParticleTypes.DUST_PLUME, end.x, end.y, end.z, particleVelocity.x, particleVelocity.y, particleVelocity.z);
 			if (hitState.is(BlockTags.MINEABLE_WITH_SHOVEL)) {
 				level.addParticle(new BlockParticleOption(ParticleTypes.BLOCK, hitState), end.x, end.y, end.z, particleVelocity.x, particleVelocity.y, particleVelocity.z);
-			} else if (fluid.isSame(Fluids.WATER)) {
+			} else if (fluid == Fluids.WATER) {
 				level.addParticle(ParticleTypes.SPLASH, end.x, end.y, end.z, 0, 0, 0);
 				if (level.getRandom().nextDouble() < 0.2)
 					level.addParticle(ParticleTypes.BUBBLE, end.x, end.y, end.z, 0, 0, 0);
 
-			} else if (fluid.isSame(Fluids.LAVA)) {
+			} else if (fluid == Fluids.LAVA) {
 				level.addParticle(ParticleTypes.SMOKE, end.x, end.y, end.z, 0, 0, 0);
 				if (level.getRandom().nextDouble() < 0.2)
 					level.addParticle(ParticleTypes.LAVA, end.x, end.y, end.z, 0, 0, 0);

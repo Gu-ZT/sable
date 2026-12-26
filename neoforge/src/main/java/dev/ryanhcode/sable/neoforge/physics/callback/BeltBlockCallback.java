@@ -35,7 +35,7 @@ public class BeltBlockCallback implements BlockSubLevelCollisionCallback {
         if (slope == BeltSlope.SIDEWAYS)
             return BlockSubLevelCollisionCallback.CollisionResult.NONE;
 
-        final Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, facing.getAxis()).getNormal();
+        final Vec3i normal = Direction.get(Direction.AxisDirection.POSITIVE, facing.getAxis()).getUnitVec3i();
         float speed = belt.getBeltMovementSpeed() * 20.0f;
 
         if (facing.getAxis() == Direction.Axis.X) {

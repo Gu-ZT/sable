@@ -1,4 +1,5 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.fluid_tank_heating;
+import net.minecraft.world.phys.Vec3;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
@@ -42,7 +43,7 @@ public class BoilerDataMixin {
         }
 
         final ActiveSableCompanion helper = Sable.HELPER;
-        final Float gatheredHeat = helper.runIncludingSubLevels(level, pos.getCenter(), false, helper.getContaining(level, pos), (subLevel, internalPos) -> {
+        final Float gatheredHeat = helper.runIncludingSubLevels(level, Vec3.atCenterOf(pos), false, helper.getContaining(level, pos), (subLevel, internalPos) -> {
             final Float internalHeat = original.call(level, internalPos, level.getBlockState(internalPos));
 
             if (internalHeat != -1) {

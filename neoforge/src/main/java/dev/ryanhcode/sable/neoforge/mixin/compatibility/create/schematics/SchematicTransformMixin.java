@@ -27,7 +27,7 @@ public abstract class SchematicTransformMixin {
 
     @WrapOperation(method = "applyTransformations", at = @At(value = "INVOKE", target = "Ldev/engine_room/flywheel/lib/transform/PoseTransformStack;translate(Lnet/minecraft/world/phys/Vec3;)Ldev/engine_room/flywheel/lib/transform/Translate;", ordinal = 0))
     public Translate<PoseTransformStack> sable$transformFromSublevel(final PoseTransformStack instance, final Vec3 vec3, final Operation<Translate<PoseTransformStack>> original, @Local(argsOnly = true) final Vec3 camera, @Local final float pt, @Local final PoseStack ms) {
-        final Vec3 center = this.getAnchor().getCenter();
+        final Vec3 center = Vec3.atCenterOf(this.getAnchor());
 
         SublevelRenderOffsetHelper.posePlotToProjected(Sable.HELPER.getContainingClient(center), ms);
 

@@ -1,4 +1,5 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.behaviour_compatibility.harvester_block_entity;
+import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.content.contraptions.actors.harvester.HarvesterBlockEntity;
 import com.simibubi.create.foundation.blockEntity.CachedRenderBBBlockEntity;
@@ -44,7 +45,7 @@ public abstract class HarvesterBlockEntityMixin extends CachedRenderBBBlockEntit
     @Override
     public void sable$tick(final ServerSubLevel subLevel) {
         final ActiveSableCompanion helper = Sable.HELPER;
-        final Position center = this.getBlockPos().getCenter();
+        final Position center = Vec3.atCenterOf(this.getBlockPos());
         BlockPos gatheredPos = helper.runIncludingSubLevels(this.level, center, false, helper.getContaining(this), (sublevel, pos) -> {
             if (HarvesterTicker.blockEntityBehaviour.isValidCrop(this.level, pos, this.level.getBlockState(pos))) {
                 return pos;

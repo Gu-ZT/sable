@@ -22,6 +22,6 @@ public abstract class BlueprintEntityMixin extends Entity {
 	 */
 	@Overwrite
 	public boolean canPlayerUse(final Player player) {
-		return player.canInteractWithEntity(this, 8);
+		return player.isWithinEntityInteractionRange(this, 8);
 	}
 }

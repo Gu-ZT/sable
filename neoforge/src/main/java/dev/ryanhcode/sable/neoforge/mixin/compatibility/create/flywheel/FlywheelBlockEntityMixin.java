@@ -39,7 +39,7 @@ public abstract class FlywheelBlockEntityMixin extends KineticBlockEntity implem
     @Inject(method = "read",at = @At("TAIL"))
     public void sable$read(CompoundTag compound, HolderLookup.Provider registries, boolean clientPacket, CallbackInfo ci)
     {
-        sable$smoothedSpeed = compound.getFloat("SmoothedSpeed");
+        sable$smoothedSpeed = compound.getFloatOr("SmoothedSpeed", 0.0f);
     }
 
     @Override

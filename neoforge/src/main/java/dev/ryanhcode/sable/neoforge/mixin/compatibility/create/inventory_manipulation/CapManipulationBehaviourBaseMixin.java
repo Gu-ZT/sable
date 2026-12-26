@@ -1,4 +1,5 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.inventory_manipulation;
+import net.minecraft.world.phys.Vec3;
 
 import com.google.common.base.Predicate;
 import com.llamalad7.mixinextras.sugar.Local;
@@ -30,7 +31,7 @@ public class CapManipulationBehaviourBaseMixin {
     @Redirect(method = "findNewCapability", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getBlockEntity(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/entity/BlockEntity;"))
     public BlockEntity sable$findNewCapOnSubLevel(final Level level, final BlockPos blockPos) {
         final ActiveSableCompanion helper = Sable.HELPER;
-        return helper.runIncludingSubLevels(level, blockPos.getCenter(), true, helper.getContaining(level, blockPos), (subLevel, internalPos) -> {
+        return helper.runIncludingSubLevels(level, Vec3.atCenterOf(blockPos), true, helper.getContaining(level, blockPos), (subLevel, internalPos) -> {
             final BlockEntity caughtBE = level.getBlockEntity(internalPos);
             if (this.filter.apply(caughtBE)) {
                 this.sable$caughtPos = internalPos;

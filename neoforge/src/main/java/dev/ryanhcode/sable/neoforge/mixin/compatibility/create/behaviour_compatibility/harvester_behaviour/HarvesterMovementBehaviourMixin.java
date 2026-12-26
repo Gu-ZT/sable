@@ -1,4 +1,5 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.behaviour_compatibility.harvester_behaviour;
+import net.minecraft.world.phys.Vec3;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
@@ -22,7 +23,7 @@ public class HarvesterMovementBehaviourMixin {
         }
 
         final ActiveSableCompanion helper = Sable.HELPER;
-        helper.runIncludingSubLevels(context.world, pos.getCenter(), true, helper.getContaining(context.contraption.entity), (sublevel, blockPos) -> {
+        helper.runIncludingSubLevels(context.world, Vec3.atCenterOf(pos), true, helper.getContaining(context.contraption.entity), (sublevel, blockPos) -> {
             original.call(context, blockPos);
             return null;
         });

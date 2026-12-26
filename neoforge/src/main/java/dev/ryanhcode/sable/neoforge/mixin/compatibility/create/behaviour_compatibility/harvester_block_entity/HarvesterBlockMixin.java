@@ -20,7 +20,7 @@ public abstract class HarvesterBlockMixin extends AttachedActorBlock implements 
 
     @Override
     public <S extends BlockEntity> BlockEntityTicker<S> getTicker(final Level level, final BlockState state, final BlockEntityType<S> blockEntityType) {
-        if (level.isClientSide) {
+        if (level.isClientSide()) {
             return new HarvesterTicker();
         } else {
             return null;

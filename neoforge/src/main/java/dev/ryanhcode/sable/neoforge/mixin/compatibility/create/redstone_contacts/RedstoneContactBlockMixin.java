@@ -36,7 +36,7 @@ public class RedstoneContactBlockMixin extends WrenchableDirectionalBlock implem
 
     @Override
     public <S extends BlockEntity> BlockEntityTicker<S> getTicker(final Level level, final BlockState p_153213_, final BlockEntityType<S> p_153214_) {
-        if (!level.isClientSide) {
+        if (!level.isClientSide()) {
             return IBE.super.getTicker(level, p_153213_, p_153214_);
         } else {
             return null;

@@ -1,4 +1,5 @@
 package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.behaviour_compatibility;
+import net.minecraft.world.phys.Vec3;
 
 import com.simibubi.create.content.kinetics.belt.behaviour.BeltProcessingBehaviour;
 import com.simibubi.create.content.kinetics.belt.behaviour.DirectBeltInputBehaviour;
@@ -33,7 +34,7 @@ public abstract class BlockEntityBehaviourMixin {
     private static <T extends BlockEntityBehaviour> void sable$accountForSubLevels(final BlockGetter reader, final BlockPos pos, final BehaviourType<T> type, final CallbackInfoReturnable<T> cir) {
         if (reader instanceof final Level level && BlockEntityBehaviourMixin.sable$checkType(type)) {
             final ActiveSableCompanion helper = Sable.HELPER;
-            final BlockEntity caughtBE = helper.runIncludingSubLevels(level, pos.getCenter(), true, helper.getContaining(level, pos), (subLevel, internalPos) -> level.getBlockEntity(internalPos));
+            final BlockEntity caughtBE = helper.runIncludingSubLevels(level, Vec3.atCenterOf(pos), true, helper.getContaining(level, pos), (subLevel, internalPos) -> level.getBlockEntity(internalPos));
 
             if (caughtBE != null) {
                 cir.setReturnValue(get(caughtBE, type));

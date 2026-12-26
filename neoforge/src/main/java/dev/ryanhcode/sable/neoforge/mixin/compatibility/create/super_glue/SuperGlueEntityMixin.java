@@ -3,7 +3,7 @@ package dev.ryanhcode.sable.neoforge.mixin.compatibility.create.super_glue;
 import com.google.common.collect.Lists;
 import com.simibubi.create.content.contraptions.glue.SuperGlueEntity;
 import dev.ryanhcode.sable.util.SubLevelInclusiveLevelEntityGetter;
-import net.minecraft.util.AbortableIterationConsumer;
+import net.minecraft.util.Continuation;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.entity.EntityTypeTest;
@@ -23,7 +23,7 @@ public class SuperGlueEntityMixin {
             final List<Entity> list = Lists.newArrayList();
             getter.getIgnoringSubLevels(EntityTypeTest.forClass(aClass), aabb, (entity) -> {
                 list.add(entity);
-                return AbortableIterationConsumer.Continuation.CONTINUE;
+                return Continuation.CONTINUE;
             });
             return list;
         }

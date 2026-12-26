@@ -10,6 +10,7 @@ import dev.ryanhcode.sable.util.SableNBTUtils;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
@@ -37,7 +38,7 @@ public abstract class StructureTemplateMixin implements StructureTemplateExtensi
 
     @Inject(method = "load", at = @At("TAIL"))
     private void sable$load(final HolderGetter<Block> holderGetter, final CompoundTag tag, final CallbackInfo ci) {
-        final ListTag subLevelTags = tag.getList("sub_levels", CompoundTag.TAG_COMPOUND);
+        final ListTag subLevelTags = tag.getListOrEmpty("sub_levels");
 
         for (final Tag subLevelTag : subLevelTags) {
             final CompoundTag subLevelCompound = (CompoundTag) subLevelTag;
@@ -45,9 +46,9 @@ public abstract class StructureTemplateMixin implements StructureTemplateExtensi
 
             t.load(holderGetter, subLevelCompound);
 
-            final UUID uuid = subLevelCompound.getUUID("uuid");
-            final Vector3d position = SableNBTUtils.readVector3d(subLevelCompound.getCompound("position"));
-            final Quaterniond orientation = SableNBTUtils.readQuaternion(subLevelCompound.getCompound("orientation"));
+            final UUID uuid = subLevelCompound.read("uuid", UUIDUtil.CODEC).orElseThrow();
+            final Vector3d position = SableNBTUtils.readVector3d(subLevelCompound.getCompoundOrEmpty("position"));
+            final Quaterniond orientation = SableNBTUtils.readQuaternion(subLevelCompound.getCompoundOrEmpty("orientation"));
 
             this.sable$subLevelTemplates.add(new SubLevelTemplate(uuid, position, orientation, t));
         }

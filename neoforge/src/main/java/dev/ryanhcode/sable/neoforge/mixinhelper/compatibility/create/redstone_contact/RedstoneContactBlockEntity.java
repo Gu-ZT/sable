@@ -40,7 +40,7 @@ public class RedstoneContactBlockEntity extends SmartBlockEntity {
             final SubLevel parentSublevel = Sable.HELPER.getContaining(this);
 
             final Direction facing = this.getBlockState().getValue(RedstoneContactBlock.FACING);
-            final Vector3d facingDir = JOMLConversion.atLowerCornerOf(facing.getNormal());
+            final Vector3d facingDir = JOMLConversion.atLowerCornerOf(facing.getUnitVec3i());
             if (parentSublevel != null) { // Comparison logic done in world space
                 parentSublevel.logicalPose().transformNormal(facingDir);
             }
@@ -86,7 +86,7 @@ public class RedstoneContactBlockEntity extends SmartBlockEntity {
             }
 
             final Direction otherFacingDirection = otherState.getValue(RedstoneContactBlock.FACING);
-            Vec3 otherFacingMoj = Vec3.atLowerCornerOf(otherFacingDirection.getNormal());
+            Vec3 otherFacingMoj = Vec3.atLowerCornerOf(otherFacingDirection.getUnitVec3i());
             otherFacingMoj = ace.applyRotation(otherFacingMoj, 1f);
 
             final Vector3d otherFacing = JOMLConversion.toJOML(otherFacingMoj);
@@ -98,7 +98,7 @@ public class RedstoneContactBlockEntity extends SmartBlockEntity {
     }
 
     private boolean checkForContactsInWorldOrSubLevel(final Vector3d frontWorldPosition, final Direction facing, final SubLevel parentSublevel, final Vector3d facingDir) {
-        return Sable.HELPER.findIncludingSubLevels(this.getLevel(), this.getBlockPos().getCenter().relative(facing, 1), true, parentSublevel, (subLevel, pos) -> {
+        return Sable.HELPER.findIncludingSubLevels(this.getLevel(), Vec3.atCenterOf(this.getBlockPos()).relative(facing, 1), true, parentSublevel, (subLevel, pos) -> {
             if (subLevel != null) {
                 //Look for contraptions on this sublevel
                 final Vector3d localFrontWorldPosition = subLevel.logicalPose().transformPositionInverse(frontWorldPosition, new Vector3d());
@@ -114,7 +114,7 @@ public class RedstoneContactBlockEntity extends SmartBlockEntity {
             }
 
             final Direction otherFacing = otherState.getValue(RedstoneContactBlock.FACING);
-            final Vector3d otherFacingDir = JOMLConversion.atLowerCornerOf(otherFacing.getNormal());
+            final Vector3d otherFacingDir = JOMLConversion.atLowerCornerOf(otherFacing.getUnitVec3i());
             if (subLevel != null) {
                 subLevel.logicalPose().transformNormal(otherFacingDir);
             }

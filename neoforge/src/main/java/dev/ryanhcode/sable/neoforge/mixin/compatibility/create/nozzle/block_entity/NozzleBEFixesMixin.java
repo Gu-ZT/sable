@@ -51,7 +51,7 @@ public abstract class NozzleBEFixesMixin extends SmartBlockEntity {
 	public void sable$checkDirection(final Level instance, final ParticleOptions particleOptions, final double x, final double y, final double z, final double mx, final double my, final double mz, @Local(ordinal = 0) final Vec3 origin, @Local(ordinal = 1) final Vec3 start) {
 		final Vec3 direction = start.subtract(origin).normalize();
 
-		final Direction nearest = Direction.getNearest(direction.x, direction.y, direction.z);
+		final Direction nearest = Direction.getApproximateNearest(direction.x, direction.y, direction.z);
 		if (!((NozzleBlockEntityExtension) this).sable$getValidDirections().contains(nearest)) {
 			return;
 		}
