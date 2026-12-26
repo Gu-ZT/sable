@@ -16,17 +16,25 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.storage.WritableLevelData;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Adds a {@link SubLevelContainer} to the server levels
+ * Adds a {@link SubLevelContainer} to the client levels
  */
 @Mixin(ClientLevel.class)
 public abstract class ClientLevelMixin extends Level implements SubLevelContainerHolder {
     @Unique
-    private final SubLevelContainer sable$plotContainer = this.sable$createPlotContainer();
+    private SubLevelContainer sable$plotContainer;
 
     protected ClientLevelMixin(final WritableLevelData writableLevelData, final ResourceKey<Level> resourceKey, final RegistryAccess registryAccess, final Holder<DimensionType> holder, final boolean bl, final int i) {
         super(writableLevelData, resourceKey, registryAccess, holder, bl, i);
+    }
+
+    @Inject(method = "<init>", at = @At("RETURN"))
+    private void sable$initPlotContainer(final CallbackInfo ci) {
+        this.sable$plotContainer = this.sable$createPlotContainer();
     }
 
 
