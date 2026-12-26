@@ -37,15 +37,13 @@ public abstract class StructureTemplateMixin implements StructureTemplateExtensi
     private final List<SubLevelTemplate> sable$subLevelTemplates = new ObjectArrayList<>();
 
 
-    @Inject(method = "load", at = @At("TAIL"))
+    @Inject(method = "loadFrom", at = @At("TAIL"))
     private void sable$load(final HolderGetter<Block> holderGetter, final CompoundTag tag, final CallbackInfo ci) {
         final ListTag subLevelTags = tag.getListOrEmpty("sub_levels");
 
         for (final Tag subLevelTag : subLevelTags) {
             final CompoundTag subLevelCompound = (CompoundTag) subLevelTag;
-            final StructureTemplate t = new StructureTemplate();
-
-            t.load(holderGetter, subLevelCompound);
+            final StructureTemplate t = StructureTemplate.load(holderGetter, subLevelCompound);
 
             final UUID uuid = subLevelCompound.read("uuid", UUIDUtil.CODEC).orElseThrow();
             final Vector3d position = SableNBTUtils.readVector3d(subLevelCompound.getCompoundOrEmpty("position"));

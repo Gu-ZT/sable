@@ -21,7 +21,7 @@ public abstract class EntityMixin  {
 
     @Shadow private Level level;
 
-    @ModifyReturnValue(method = "calculateViewVector", at = @At("RETURN"))
+    @ModifyReturnValue(method = "getViewVector", at = @At("RETURN"))
     public Vec3 sable$calculateViewVector(final Vec3 original) {
         final Function<SubLevel, Pose3dc> provider;
 
