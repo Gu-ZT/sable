@@ -96,8 +96,7 @@ sourceSets {
             exclude '**/neoforge/mixin/compatibility/backpacks/**'
             exclude '**/neoforge/mixin/compatibility/pmweather/**'
             exclude '**/neoforge/mixin/compatibility/sodiumextras/**'
-            // Create *VisualMixin deferred until Create Phase 2 re-publishes its *Visual classes; CC:Tweaked deferred
-            exclude '**/neoforge/mixin/compatibility/create/**/*VisualMixin.java'
+            // CC:Tweaked Create mixin deferred until CC:Tweaked 26.4.1 exists
             exclude '**/neoforge/mixin/compatibility/create/sticker/StickerPeripheralMixin.java'
             exclude '**/neoforge/gametest/**'
             exclude '**/mixinhelpers/loaded_chunk_debug/SableChunkDebugRenderer.java'
