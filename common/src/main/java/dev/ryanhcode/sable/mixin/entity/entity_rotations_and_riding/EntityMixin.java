@@ -81,7 +81,7 @@ public abstract class EntityMixin {
 
     @Shadow public abstract Vec3 getDeltaMovement();
 
-    @WrapOperation(method = "move", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;horizontalDistance()D"))
+    @WrapOperation(method = "applyMovementEmissionAndPlaySound", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;horizontalDistance()D"))
     private double sable$fixWalkDistance(final Vec3 vec, final Operation<Double> original) {
         final Quaterniondc orientation = EntitySubLevelUtil.getCustomEntityOrientation((Entity) (Object) this, 1.0f);
         if (orientation == null) return original.call(vec);

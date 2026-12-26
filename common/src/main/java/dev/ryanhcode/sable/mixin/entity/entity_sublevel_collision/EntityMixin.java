@@ -21,9 +21,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -100,19 +98,22 @@ public abstract class EntityMixin implements EntityMovementExtension {
         original.call(instance, this.verticalCollisionBelow, this.horizontalCollision, arg);
     }
 
-    @WrapOperation(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/block/Block;updateEntityAfterFallOn(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;)V"))
-    public void updateEntityAfterFallOn(final Block instance, final BlockGetter arg, final Entity arg2, final Operation<Void> original) {
-        if (this.sable$collisionInfo.verticalCollisionBelow && this.getDeltaMovement().y > 0.0) {
-            return;
+    @WrapOperation(
+            method = "restituteMovementAfterCollisions(Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/level/block/state/BlockState;ZZLnet/minecraft/world/phys/Vec3;)V",
+            at = @At(value = "FIELD", target = "Lnet/minecraft/world/entity/Entity;verticalCollision:Z")
+    )
+    public boolean updateEntityAfterFallOn(final Entity instance, final Operation<Boolean> original) {
+        if (this.sable$collisionInfo != null) {
+            if (this.sable$collisionInfo.verticalCollisionBelow && this.getDeltaMovement().y > 0.0) {
+                return false;
+            }
+
+            if (this.sable$collisionInfo.verticalCollision && !this.sable$collisionInfo.verticalCollisionBelow && this.getDeltaMovement().y < 0.0) {
+                return false;
+            }
         }
 
-        if (this.sable$collisionInfo.verticalCollision && !this.sable$collisionInfo.verticalCollisionBelow && this.getDeltaMovement().y < 0.0) {
-            return;
-        }
-
-        if (this.verticalCollision) {
-            original.call(instance, arg, arg2);
-        }
+        return original.call(instance);
     }
 
     @Redirect(method = "move(Lnet/minecraft/world/entity/MoverType;Lnet/minecraft/world/phys/Vec3;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;collide(Lnet/minecraft/world/phys/Vec3;)Lnet/minecraft/world/phys/Vec3;"))

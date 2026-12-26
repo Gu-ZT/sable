@@ -15,7 +15,7 @@ public abstract class RemotePlayerMixin implements LivingEntityStickExtension {
         this.sable$setupLerp();
     }
 
-    @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/RemotePlayer;updateSwingTime()V", shift = At.Shift.BEFORE))
+    @Inject(method = "aiStep", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/player/RemotePlayer;updateBob()V", shift = At.Shift.BEFORE))
     private void sable$updateSubLevelPosition(final CallbackInfo ci) {
         this.sable$applyLerp();
     }

@@ -72,7 +72,8 @@
                    "water_occlusion.CameraMixin",
                    "water_occlusion.ClientLevelMixin",
                    "water_occlusion.FogRendererMixin",
-                   "water_occlusion.GameRendererMixin"
+                   "water_occlusion.GameRendererMixin",
+                   "world_border.ClientLevelMixin"
                ],
     "mixins":  [
                    "assembly.AbstractFurnaceBlockEntityMixin",

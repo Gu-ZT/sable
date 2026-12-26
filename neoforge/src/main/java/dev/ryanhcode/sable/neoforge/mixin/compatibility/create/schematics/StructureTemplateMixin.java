@@ -14,6 +14,7 @@ import net.minecraft.core.UUIDUtil;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
+import net.minecraft.util.ProblemReporter;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -58,6 +59,7 @@ public abstract class StructureTemplateMixin implements StructureTemplateExtensi
     private void fillEntityList(final Level level,
                                 final BlockPos minPos,
                                 final BlockPos maxPos,
+                                final ProblemReporter problemReporter,
                                 final CallbackInfo ci,
                                 @Local final List<Entity> entities) {
         final ActiveSableCompanion helper = Sable.HELPER;

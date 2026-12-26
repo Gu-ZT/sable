@@ -22,7 +22,7 @@ public class BeltMillstoneBlocksMixin extends Block {
         super(pProperties);
     }
 
-	@WrapOperation(method = "updateEntityAfterFallOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;blockPosition()Lnet/minecraft/core/BlockPos;"))
+	@WrapOperation(method = "bounceOn", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;blockPosition()Lnet/minecraft/core/BlockPos;"))
 	public BlockPos sable$checkForSubLevels(final Entity instance, final Operation<BlockPos> original) {
 		final Level level = instance.level();
 

@@ -25,13 +25,13 @@ public abstract class LivingEntityMixin extends Entity {
      * @reason Sleeping on sub-levels
      */
     @Overwrite
-    private void setPosToBed(final BlockPos blockPos) {
-        final Vector3d coords = JOMLConversion.upFromBottomCenterOf(blockPos, 0.6875);
+    private void setPosToBed(final double sleepHeight, final BlockPos blockPos) {
+        final Vector3d coords = JOMLConversion.upFromBottomCenterOf(blockPos, sleepHeight + 0.125);
         this.setPos(JOMLConversion.toMojang(Sable.HELPER.projectOutOfSubLevel(this.level(), coords)));
     }
 
     @SuppressWarnings("UnresolvedMixinReference")
-    @Redirect(method = {"method_18404", "lambda$stopSleeping$12"}, at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setPos(DDD)V"), expect = 1, require = 1)
+    @Redirect(method = "lambda$stopSleeping$0", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/LivingEntity;setPos(DDD)V"), expect = 1, require = 1)
     private void sable$stopSleeping(final LivingEntity instance, final double x, final double y, final double z) {
         final double halfHeight = this.getBoundingBox().getYsize() / 2.0;
 

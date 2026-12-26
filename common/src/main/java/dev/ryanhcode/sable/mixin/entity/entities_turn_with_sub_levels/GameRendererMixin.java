@@ -35,7 +35,7 @@ public class GameRendererMixin {
     private UUID sable$lastSubLevel = null;
 
     @Inject(method = "renderLevel", at = @At("HEAD"))
-    public void renderLevel(final DeltaTracker deltaTracker, final CallbackInfo ci) {
+    public void renderLevel(final CallbackInfo ci) {
         final LocalPlayer player = this.minecraft.player;
         final SubLevel standingSubLevel = Sable.HELPER.getTrackingSubLevel(player);
 

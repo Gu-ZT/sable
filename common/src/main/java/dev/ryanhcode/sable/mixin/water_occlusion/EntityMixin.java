@@ -3,13 +3,10 @@ package dev.ryanhcode.sable.mixin.water_occlusion;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ryanhcode.sable.sublevel.water_occlusion.WaterOcclusionContainer;
-import net.minecraft.core.BlockPos;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.material.Fluid;
-import net.minecraft.world.level.material.FluidState;
-import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
@@ -40,12 +37,10 @@ public abstract class EntityMixin {
 
     @Shadow public abstract double getZ();
 
-    @Inject(method = "updateFluidHeightAndDoFluidPushing", at = @At("HEAD"), cancellable = true)
-    public void sable$updateFluidHeightAndDoFluidPushing(final TagKey<Fluid> tagKey, final double d, final CallbackInfoReturnable<Boolean> cir) {
-        final boolean occluded = this.sable$isOccluded();
-
-        if (occluded) {
-            cir.setReturnValue(false);
+    @Inject(method = "getFluidInteractionBox", at = @At("HEAD"), cancellable = true)
+    public void sable$updateFluidHeightAndDoFluidPushing(final CallbackInfoReturnable<AABB> cir) {
+        if (this.sable$isOccluded()) {
+            cir.setReturnValue(null);
         }
     }
 
@@ -60,6 +55,12 @@ public abstract class EntityMixin {
                 container.isOccluded(this.position());
     }
 
+    @Unique
+    private boolean sable$isEyeOccluded() {
+        final WaterOcclusionContainer<?> container = WaterOcclusionContainer.getContainer(this.level);
+        return container != null && container.isOccluded(new Vec3(this.getX(), this.getEyeY(), this.getZ()));
+    }
+
     @WrapOperation(method = "updateSwimming", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;setSwimming(Z)V"))
     public void sable$inWaterCheck(final Entity instance, final boolean swimming, final Operation<Void> original) {
         if (swimming && this.sable$isOccluded()) {
@@ -70,17 +71,17 @@ public abstract class EntityMixin {
         original.call(instance, swimming);
     }
 
-    @WrapOperation(method = "updateFluidOnEyes", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/level/Level;getFluidState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/material/FluidState;"))
-    public FluidState sable$occludeFluidOnEyes(final Level instance, final BlockPos pos, final Operation<FluidState> original) {
-        final FluidState originalState = original.call(instance, pos);
-
-        final WaterOcclusionContainer<?> container = WaterOcclusionContainer.getContainer(this.level);
-
-        if (!originalState.isEmpty() && container != null && container.isOccluded(new Vec3(this.getX(), this.getEyeY(), this.getZ()))) {
-            // If we're occluded, we don't want to return a fluid state
-            return Fluids.EMPTY.defaultFluidState();
+    @Inject(method = "isUnderWater", at = @At("HEAD"), cancellable = true)
+    public void sable$occludeUnderWater(final CallbackInfoReturnable<Boolean> cir) {
+        if (this.sable$isEyeOccluded()) {
+            cir.setReturnValue(false);
         }
+    }
 
-        return originalState;
+    @Inject(method = "isEyeInFluid", at = @At("HEAD"), cancellable = true)
+    public void sable$occludeFluidOnEyes(final TagKey<Fluid> tagKey, final CallbackInfoReturnable<Boolean> cir) {
+        if (this.sable$isEyeOccluded()) {
+            cir.setReturnValue(false);
+        }
     }
 }

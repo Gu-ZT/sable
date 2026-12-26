@@ -27,7 +27,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public class ProjectileDispenseBehaviorMixin {
 
 
-    @Inject(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/dispenser/DispenseBehavior$DispenseResult;success(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseBehavior$DispenseResult;"))
+    @Inject(method = "execute", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/dispenser/DispenseBehavior$DispenseResult;success(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/core/dispenser/DispenseBehavior$DispenseResult$Success;"))
     private void sable$applyRecoil(final BlockSource blockSource,
                                    final ItemStack itemStack,
                                    final CallbackInfoReturnable<DispenseBehavior.DispenseResult> cir,

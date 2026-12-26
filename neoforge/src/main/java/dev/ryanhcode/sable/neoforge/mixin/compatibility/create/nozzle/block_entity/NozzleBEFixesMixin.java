@@ -42,8 +42,8 @@ public abstract class NozzleBEFixesMixin extends SmartBlockEntity {
 		return JOMLConversion.toMojang(Sable.HELPER.projectOutOfSubLevel(this.getLevel(), JOMLConversion.atCenterOf(pos)));
 	}
 
-	@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/Mth;clamp(III)I"))
-	public int sable$clampParticlesMore(final int value, final int min, final int max, final Operation<Integer> original) {
+	@WrapOperation(method = "tick", at = @At(value = "INVOKE", target = "Ljava/lang/Math;clamp(JII)I"))
+	public int sable$clampParticlesMore(final long value, final int min, final int max, final Operation<Integer> original) {
 		return original.call(value, 3, max);
 	}
 

@@ -9,6 +9,7 @@ import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
@@ -27,7 +28,7 @@ public abstract class CrushingWheelBlockMixin extends RotatedPillarKineticBlock 
      * @reason Take into account sub-levels existing
      */
     @Overwrite
-    public void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entityIn) {
+    protected void entityInside(final BlockState state, final Level level, final BlockPos pos, final Entity entityIn, final InsideBlockEffectApplier effectApplier, final boolean isPrecise) {
         final SubLevel subLevel = Sable.HELPER.getContaining(level, pos);
         Vec3 entityPos = entityIn.position();
         if (subLevel != null) {

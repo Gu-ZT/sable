@@ -17,6 +17,7 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import net.createmod.catnip.platform.CatnipServices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
@@ -262,7 +263,7 @@ public abstract class StickerBlockEntityMixin extends SmartBlockEntity implement
     }
 
     @Override
-    public CompoundTag sable$saveToContraption(final HolderLookup.Provider registries) {
+    public CompoundTag sable$saveToContraption(final HolderGetter.Provider registries) {
         this.sable$doNotSaveConstraint = true;
         final CompoundTag nbt = this.saveWithFullMetadata(registries);
         this.sable$doNotSaveConstraint = false;

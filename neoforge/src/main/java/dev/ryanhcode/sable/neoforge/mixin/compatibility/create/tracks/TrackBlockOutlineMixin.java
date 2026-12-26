@@ -66,13 +66,13 @@ public class TrackBlockOutlineMixin {
     /**
      * Translating the render of normal block outlines, rotation is needed here
      * */
-    @Redirect(method = "drawCustomBlockSelection", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V"))
+    @Redirect(method = "lambda$drawCustomBlockSelection$0", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V"))
     private static void sable$translateBlockFactoringSubLevels(final PoseStack instance,
                                                                final double x,
                                                                final double y,
                                                                final double z,
-                                                               @Local(name = "camPos") final Vec3 camPos,
-                                                               @Local(name = "pos") final BlockPos pos) {
+                                                               @Local(argsOnly = true) final Vec3 camPos,
+                                                               @Local(argsOnly = true) final BlockPos pos) {
         final Level level = Minecraft.getInstance().level;
 
         if (level == null) {

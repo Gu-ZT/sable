@@ -20,6 +20,8 @@ import org.spongepowered.asm.mixin.injection.At;
 @Mixin(Camera.class)
 public class CameraMixin {
 
+    @Shadow private Entity entity;
+
     @Shadow private float eyeHeightOld;
 
     @Shadow private float eyeHeight;
@@ -30,16 +32,16 @@ public class CameraMixin {
     @Unique
     private final Vector3d sable$endPos = new Vector3d();
 
-    @WrapOperation(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
+    @WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setPosition(DDD)V"))
     private void sable$setPosition(final Camera instance,
                                    final double x,
                                    final double y,
                                    final double z,
                                    final Operation<Void> original,
-                                   @Local(argsOnly = true) final Entity entity,
                                    @Local(argsOnly = true) final float partialTicks) {
 
-        final SubLevel trackingSubLevel = Sable.HELPER.getTrackingOrVehicleSubLevel(entity);
+        final Entity entity = this.entity;
+        final SubLevel trackingSubLevel = entity != null ? Sable.HELPER.getTrackingOrVehicleSubLevel(entity) : null;
 
         if (trackingSubLevel instanceof final ClientSubLevel clientSubLevel) {
             final double yOffset = Mth.lerp(partialTicks, this.eyeHeightOld, this.eyeHeight);

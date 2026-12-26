@@ -1,7 +1,7 @@
 package dev.ryanhcode.sable.neoforge.mixinterface.compatibility.create;
 
 
-import net.minecraft.core.HolderLookup;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.nbt.CompoundTag;
 
 public interface StickerBlockEntityExtension {
@@ -12,5 +12,5 @@ public interface StickerBlockEntityExtension {
 
     void sable$tickConstraint();
 
-    CompoundTag sable$saveToContraption(HolderLookup.Provider registries);
+    CompoundTag sable$saveToContraption(HolderGetter.Provider registries);
 }

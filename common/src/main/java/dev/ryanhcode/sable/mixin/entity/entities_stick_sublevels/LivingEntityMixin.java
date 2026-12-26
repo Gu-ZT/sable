@@ -8,10 +8,12 @@ import dev.ryanhcode.sable.companion.math.Pose3d;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.mixinterface.entity.entities_stick_sublevels.LivingEntityStickExtension;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import net.minecraft.core.PositionAndRotation;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.InterpolationHandler;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
@@ -31,17 +33,16 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class LivingEntityMixin extends Entity implements LivingEntityStickExtension {
 
 
-    @Shadow
-    protected int lerpSteps;
-    @Shadow
-    protected double lerpYRot;
-    @Shadow
-    protected double lerpXRot;
-
     @Shadow protected abstract void updateWalkAnimation(float f);
 
     @Unique
     private Vec3 sable$lerpTarget = Vec3.ZERO;
+
+    @Unique
+    private double sable$lerpYRot;
+
+    @Unique
+    private double sable$lerpXRot;
 
     @Unique
     private int sable$sableLerpSteps;
@@ -56,10 +57,16 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntitySt
 
     @Override
     public void sable$setupLerp() {
-        // Prevent vanilla lerp from happening
-        if (this.sable$getPlotPosition() != null && this.lerpSteps > 0) {
-            this.sable$sableRotLerpSteps = this.lerpSteps;
-            this.lerpSteps = 0;
+        // Prevent vanilla interpolation from happening
+        final InterpolationHandler interpolation = this.getInterpolation();
+        if (this.sable$getPlotPosition() != null && interpolation.hasActiveInterpolation()) {
+            final PositionAndRotation target = interpolation.target();
+            if (target != null) {
+                this.sable$lerpYRot = target.yRot();
+                this.sable$lerpXRot = target.xRot();
+                this.sable$sableRotLerpSteps = Math.max(1, this.getType().updateInterval());
+            }
+            interpolation.cancel();
         }
     }
 
@@ -77,9 +84,9 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntitySt
             --this.sable$sableLerpSteps;
         }
         if (this.sable$sableRotLerpSteps > 0) {
-            final double difference = Mth.wrapDegrees(this.lerpYRot - (double) this.getYRot());
+            final double difference = Mth.wrapDegrees(this.sable$lerpYRot - (double) this.getYRot());
             this.setYRot(this.getYRot() + (float) difference / (float) this.sable$sableRotLerpSteps);
-            this.setXRot(this.getXRot() + (float) (this.lerpXRot - (double) this.getXRot()) / (float) this.sable$sableRotLerpSteps);
+            this.setXRot(this.getXRot() + (float) (this.sable$lerpXRot - (double) this.getXRot()) / (float) this.sable$sableRotLerpSteps);
             --this.sable$sableRotLerpSteps;
             this.setRot(this.getYRot(), this.getXRot());
         }
@@ -106,6 +113,7 @@ public abstract class LivingEntityMixin extends Entity implements LivingEntitySt
     public void sable$plotLerpTo(final Vec3 pos, final int lerpSteps) {
         this.sable$lerpTarget = pos;
         this.sable$sableLerpSteps = lerpSteps;
+        this.sable$setupLerp();
     }
 
     @ModifyVariable(method = "tick", at = @At("STORE"), ordinal = 0)
