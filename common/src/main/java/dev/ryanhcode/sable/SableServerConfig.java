@@ -4,7 +4,6 @@ import dev.anvilcraft.lib.v2.config.BoundedDiscrete;
 import dev.anvilcraft.lib.v2.config.Comment;
 import dev.anvilcraft.lib.v2.config.Config;
 import dev.anvilcraft.lib.v2.config.ConfigScreenStyle;
-import dev.anvilcraft.lib.v2.config.Slider;
 import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.physics.config.PhysicsConfigData;
@@ -22,7 +21,6 @@ public final class SableServerConfig {
 
     @Comment("How many times the physics simulation is stepped in every game tick. Higher values increase accuracy at the cost of performance.")
     @BoundedDiscrete(min = 1, max = 10)
-    @Slider(step = 1)
     public int subLevelSubstepsPerTick = 2;
 
     @Comment("Prunes and deletes empty sub-level storage files. Experimental.")
