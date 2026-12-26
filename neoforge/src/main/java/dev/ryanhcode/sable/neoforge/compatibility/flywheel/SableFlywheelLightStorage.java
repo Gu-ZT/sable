@@ -12,7 +12,6 @@ import dev.engine_room.flywheel.lib.instance.InstanceTypes;
 import dev.engine_room.flywheel.lib.instance.TransformedInstance;
 import dev.engine_room.flywheel.lib.task.SimplePlan;
 import dev.engine_room.flywheel.lib.visual.SimpleDynamicVisual;
-import dev.engine_room.flywheel.lib.visual.component.HitboxComponent;
 import dev.engine_room.flywheel.lib.visual.util.InstanceRecycler;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
@@ -31,8 +30,8 @@ import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.longs.LongSet;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.core.SectionPos;
+import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.core.Vec3i;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.LevelAccessor;
@@ -226,9 +225,9 @@ public class SableFlywheelLightStorage extends LightStorage {
                 final LevelPlot plot = subLevel.getPlot();
                 final ChunkPos centerChunk = plot.getCenterChunk();
                 section = SectionPos.asLong(
-                        sectionPos.x() - centerChunk.x,
+                        sectionPos.x() - centerChunk.x(),
                         sectionPos.y(),
-                        sectionPos.z() - centerChunk.z
+                        sectionPos.z() - centerChunk.z()
                 );
             }
 
@@ -327,7 +326,7 @@ public class SableFlywheelLightStorage extends LightStorage {
         public DebugVisual(final VisualizationContext ctx, final float partialTick) {
             this.renderOrigin = ctx.renderOrigin();
             this.boxes = new InstanceRecycler<>(() -> ctx.instancerProvider()
-                    .instancer(InstanceTypes.TRANSFORMED, HitboxComponent.BOX_MODEL)
+                    .instancer(InstanceTypes.TRANSFORMED, LightStorage.DebugVisual.BOX_MODEL)
                     .createInstance());
         }
 
@@ -359,7 +358,7 @@ public class SableFlywheelLightStorage extends LightStorage {
                                     .translate(x + 1, y + 1, z + 1)
                                     .scale(14)
                                     .color(255, 255, sceneId * 64)
-                                    .light(LightTexture.FULL_BRIGHT)
+                                    .light(LightCoordsUtil.FULL_BRIGHT)
                                     .setChanged();
                         });
             }
@@ -426,7 +425,7 @@ public class SableFlywheelLightStorage extends LightStorage {
                                 .translate(x2, y2, debug3)
                                 .scale(1, 1, size3 * 16)
                                 .color(0, 0, 255)
-                                .light(LightTexture.FULL_BRIGHT)
+                                .light(LightCoordsUtil.FULL_BRIGHT)
                                 .setChanged();
                     }
                 }
@@ -436,7 +435,7 @@ public class SableFlywheelLightStorage extends LightStorage {
                         .translate(debug2, y2, minLocal3 * 16 - this.renderOrigin.getZ())
                         .scale(size2 * 16, 1, (maxLocal3 - minLocal3) * 16)
                         .color(255, 0, 0)
-                        .light(LightTexture.FULL_BRIGHT)
+                        .light(LightCoordsUtil.FULL_BRIGHT)
                         .setChanged();
             }
 
@@ -445,7 +444,7 @@ public class SableFlywheelLightStorage extends LightStorage {
                     .translate(min2 * 16 - this.renderOrigin.getX(), debug1, min3 * 16 - this.renderOrigin.getZ())
                     .scale((max2 - min2) * 16, size1 * 16, (max3 - min3) * 16)
                     .color(0, 255, 0)
-                    .light(LightTexture.FULL_BRIGHT)
+                    .light(LightCoordsUtil.FULL_BRIGHT)
                     .setChanged();
         }
 

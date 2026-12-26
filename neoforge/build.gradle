@@ -86,23 +86,18 @@ sourceSets {
             exclude '**/sublevel/render/dispatcher/SubLevelTextureCache.java'
             exclude '**/sublevel/storage/debug/SubLevelContainerInspector.java'
 
-            // Phase 3A: Create compat enabled; non-Create third-party compat modules remain excluded until ported
+            // Phase 3B: Create + Flywheel compat enabled; non-ported third-party compat modules remain excluded
             exclude '**/sable/compatibility/**'
             exclude '**/sable/mixin/compatibility/**'
             exclude '**/sable/mixin/sublevel_render/impl/sodium/**'
             exclude '**/sable/mixin/sublevel_render/fancy/**'
             exclude '**/sable/mixinhelpers/compatibility/**'
             exclude '**/sable/mixinterface/compatibility/**'
-            exclude '**/neoforge/compatibility/flywheel/**'
             exclude '**/neoforge/mixin/compatibility/backpacks/**'
-            exclude '**/neoforge/mixin/compatibility/flywheel/**'
             exclude '**/neoforge/mixin/compatibility/pmweather/**'
             exclude '**/neoforge/mixin/compatibility/sodiumextras/**'
-            exclude '**/neoforge/mixinhelper/compatibility/flywheel/**'
-            exclude '**/neoforge/mixinterface/compatibility/flywheel/**'
-            // Flywheel visuals & CC:Tweaked Create mixins deferred until real Flywheel / CC are ported
+            // Create *VisualMixin deferred until Create Phase 2 re-publishes its *Visual classes; CC:Tweaked deferred
             exclude '**/neoforge/mixin/compatibility/create/**/*VisualMixin.java'
-            exclude '**/neoforge/mixin/compatibility/create/contraptions/VisualizationEventHandlerMixin.java'
             exclude '**/neoforge/mixin/compatibility/create/sticker/StickerPeripheralMixin.java'
             exclude '**/neoforge/gametest/**'
             exclude '**/mixinhelpers/loaded_chunk_debug/SableChunkDebugRenderer.java'
@@ -127,6 +122,8 @@ dependencies {
     implementation "dev.anvilcraft.lib:anvillib-neoforge-26.4:${anvillib_version}"
     jarJar(implementation("at.yawk.lz4:lz4-java:${lz4_version}"))
 
+    compileOnly "dev.engine-room.flywheel:flywheel-neoforge:1.0.7-mc26.4"
+    compileOnly "net.createmod.ponder:ponder-neoforge:1.0.0+mc26.4.1"
     compileOnly "com.simibubi.create:create-${minecraft_version}:6.0.11"
     compileOnly "org.jetbrains:annotations:26.0.2"
 }

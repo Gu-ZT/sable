@@ -7,9 +7,9 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.core.BlockPos;
-import net.minecraft.world.level.BlockAndTintGetter;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.level.BlockAndLightGetter;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -17,17 +17,17 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(AbstractBlockEntityVisual.class)
 public class AbstractBlockEntityVisualMixin {
 
-    @Redirect(method = "relight(Lnet/minecraft/core/BlockPos;[Ldev/engine_room/flywheel/lib/instance/FlatLit;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/LevelRenderer;getLightColor(Lnet/minecraft/world/level/BlockAndTintGetter;Lnet/minecraft/core/BlockPos;)I"))
-    private int sable$getLightColor(final BlockAndTintGetter blockAndTintGetter, final BlockPos blockPos) {
+    @Redirect(method = "relight(Lnet/minecraft/core/BlockPos;[Ldev/engine_room/flywheel/lib/instance/FlatLit;)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/util/LightCoordsUtil;getLightCoords(Lnet/minecraft/world/level/BlockAndLightGetter;Lnet/minecraft/core/BlockPos;)I"))
+    private int sable$getLightColor(final BlockAndLightGetter blockAndLightGetter, final BlockPos blockPos) {
         final ClientSubLevelContainer container = SubLevelContainer.getContainer(Minecraft.getInstance().level);
         assert container != null;
         final SubLevel subLevel = Sable.HELPER.getContainingClient(blockPos);
 
         if (subLevel instanceof final ClientSubLevel clientSubLevel) {
-            final int color = LevelRenderer.getLightColor(blockAndTintGetter, blockPos);
+            final int color = LightCoordsUtil.getLightCoords(blockAndLightGetter, blockPos);
             return clientSubLevel.scaleLightColor(color);
         }
 
-        return LevelRenderer.getLightColor(blockAndTintGetter, blockPos);
+        return LightCoordsUtil.getLightCoords(blockAndLightGetter, blockPos);
     }
 }

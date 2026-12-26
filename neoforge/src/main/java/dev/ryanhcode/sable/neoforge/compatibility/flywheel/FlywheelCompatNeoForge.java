@@ -4,9 +4,9 @@ import dev.engine_room.flywheel.lib.visualization.VisualizationHelper;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.Pose3d;
+import dev.ryanhcode.sable.mixin.AbstractSableMixinPlugin;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import foundry.veil.Veil;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMaps;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
@@ -19,7 +19,7 @@ import java.util.Objects;
 import java.util.UUID;
 
 public class FlywheelCompatNeoForge {
-    public static boolean FLYWHEEL_LOADED = Veil.platform().isModLoaded("flywheel");
+    public static boolean FLYWHEEL_LOADED = AbstractSableMixinPlugin.isModLoaded("flywheel");
 
     private static final Long2ObjectMap<SubLevelFlwRenderState> RENDER_POSES = Long2ObjectMaps.synchronize(new Long2ObjectOpenHashMap<>());
 
@@ -79,7 +79,7 @@ public class FlywheelCompatNeoForge {
         if (container == null) return;
 
         final ChunkPos plotPos = subLevel.getPlot().plotPos;
-        final long plotCoord = ChunkPos.asLong(plotPos.x - container.getOrigin().x, plotPos.z - container.getOrigin().y);
+        final long plotCoord = ChunkPos.pack(plotPos.x() - container.getOrigin().x, plotPos.z() - container.getOrigin().y);
 
         RENDER_POSES.computeIfAbsent(plotCoord, x -> {
             final SubLevelFlwRenderState renderState = new SubLevelFlwRenderState();
