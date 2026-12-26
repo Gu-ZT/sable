@@ -6,7 +6,8 @@ import dev.ryanhcode.sable.mixinterface.udp.ConnectionExtension;
 import dev.ryanhcode.sable.network.packets.udp.SableUDPAuthenticationPacket;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.network.udp.AddressedSableUDPPacket;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelFuture;
 import io.netty.channel.ChannelFutureListener;
@@ -20,7 +21,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import java.net.InetSocketAddress;
 import java.util.UUID;
 
-public record ClientboundSableUDPActivationPacket(UUID uuid) implements SableTCPPacket {
+public record ClientboundSableUDPActivationPacket(UUID uuid) implements SableTCPPacket, IClientboundPacket {
 
     public static final Type<ClientboundSableUDPActivationPacket> TYPE = new Type<>(Sable.sablePath("udp_activation"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSableUDPActivationPacket> CODEC = StreamCodec.of((buf, value) -> value.write(buf), ClientboundSableUDPActivationPacket::read);
@@ -39,8 +40,8 @@ public record ClientboundSableUDPActivationPacket(UUID uuid) implements SableTCP
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        if (!SableClientConfig.ATTEMPT_UDP_NETWORKING.get()) {
+    public void handleOnClient(final Player player) {
+        if (!SableClientConfig.INSTANCE.client.attemptUdpNetworking) {
             Sable.LOGGER.info("Received UDP authentication request, ignoring due to disabled attempt_udp_networking config");
             return;
         }

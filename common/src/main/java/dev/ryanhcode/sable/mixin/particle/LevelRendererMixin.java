@@ -1,26 +1,28 @@
 package dev.ryanhcode.sable.mixin.particle;
 
-import dev.ryanhcode.sable.Sable;
-import dev.ryanhcode.sable.api.SubLevelHelper;
-import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.client.renderer.LevelRenderer;
-import net.minecraft.world.phys.Vec3;
-import org.jetbrains.annotations.Nullable;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.ryanhcode.sable.mixinterface.particle.ParticleExtension;
+import net.minecraft.client.particle.Particle;
+import net.minecraft.client.particle.ParticleGroup;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
-@Mixin(LevelRenderer.class)
+/**
+ * In MC 26.4.1, particle ticking moved from ParticleEngine to ParticleGroup#tickParticle,
+ * and particle distance culling moved from LevelRenderer#addParticleInternal to ClientLevel#doAddParticle
+ * (handled in {@link ClientLevelMixin}).
+ */
+@Mixin(ParticleGroup.class)
 public class LevelRendererMixin {
 
-    @Shadow
-    @Nullable
-    private ClientLevel level;
+    @WrapOperation(method = "tickParticle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/particle/Particle;tick()V"))
+    private void sable$onParticleTick(final Particle instance, final Operation<Void> original) {
+        final ParticleExtension extension = ((ParticleExtension) instance);
 
-    @Redirect(method = "addParticleInternal(Lnet/minecraft/core/particles/ParticleOptions;ZZDDDDDD)Lnet/minecraft/client/particle/Particle;", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/phys/Vec3;distanceToSqr(DDD)D"))
-    private double sable$addParticleInternal(final Vec3 vec, final double x, final double y, final double z) {
-        return Sable.HELPER.distanceSquaredWithSubLevels(this.level, vec, x, y, z);
+        extension.sable$initialKickOut();
+        original.call(instance);
+        extension.sable$moveWithInheritedVelocity();
     }
 
 }

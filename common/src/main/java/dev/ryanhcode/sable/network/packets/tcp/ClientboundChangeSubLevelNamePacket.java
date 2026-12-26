@@ -4,7 +4,8 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -15,17 +16,18 @@ import org.jetbrains.annotations.Nullable;
 import java.util.Optional;
 import java.util.UUID;
 
-public record ClientboundChangeSubLevelNamePacket(UUID subLevelID, @Nullable String name) implements SableTCPPacket {
-    public static Type<ClientboundChangeSubLevelNamePacket> TYPE = new Type<>(Sable.sablePath("change_sub_level_name"));
-    public static StreamCodec<RegistryFriendlyByteBuf, ClientboundChangeSubLevelNamePacket> CODEC = StreamCodec.composite(
+public record ClientboundChangeSubLevelNamePacket(UUID subLevelID, @Nullable String name) implements SableTCPPacket, IClientboundPacket {
+    public static final Type<ClientboundChangeSubLevelNamePacket> TYPE = new Type<>(Sable.sablePath("change_sub_level_name"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundChangeSubLevelNamePacket> CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             ClientboundChangeSubLevelNamePacket::subLevelID,
             ByteBufCodecs.optional(ByteBufCodecs.STRING_UTF8),
             (packet) -> Optional.ofNullable(packet.name()),
             (uuid, optionalName) -> new ClientboundChangeSubLevelNamePacket(uuid, optionalName.orElse(null)));
 
-    public void handle(final PacketContext context) {
-        final SubLevelContainer container = SubLevelContainer.getContainer(context.level());
+    @Override
+    public void handleOnClient(final Player player) {
+        final SubLevelContainer container = SubLevelContainer.getContainer(player.level());
         if (container != null) {
             final SubLevel subLevel = container.getSubLevel(this.subLevelID);
 

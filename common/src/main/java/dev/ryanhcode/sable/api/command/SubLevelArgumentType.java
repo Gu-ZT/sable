@@ -1,6 +1,5 @@
 package dev.ryanhcode.sable.api.command;
 
-import com.google.gson.JsonObject;
 import com.mojang.brigadier.Message;
 import com.mojang.brigadier.StringReader;
 import com.mojang.brigadier.arguments.ArgumentType;
@@ -9,6 +8,9 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
+import com.mojang.serialization.Codec;
+import com.mojang.serialization.MapCodec;
+import com.mojang.serialization.codecs.RecordCodecBuilder;
 import dev.ryanhcode.sable.command.argument.SubLevelSelectorModifierType;
 import dev.ryanhcode.sable.command.argument.SubLevelSelectorType;
 import dev.ryanhcode.sable.command.argument.SubLevelSuggestionProvider;
@@ -18,14 +20,15 @@ import dev.ryanhcode.sable.command.argument.selector.SubLevelTargetSelector;
 import dev.ryanhcode.sable.command.argument.selector.SubLevelTargetUUID;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
+import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.Pair;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
-import net.minecraft.commands.CommandBuildContext;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.synchronization.ArgumentTypeInfo;
-import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.commands.arguments.SerializableArgument;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.codec.StreamCodec;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -33,7 +36,34 @@ import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.function.Function;
 
-public class SubLevelArgumentType implements ArgumentType<SubLevelTarget> {
+public class SubLevelArgumentType implements SerializableArgument.ContextFree<SubLevelTarget> {
+    public static final MapCodec<SubLevelArgumentType> MAP_CODEC = RecordCodecBuilder.mapCodec(i -> i.group(
+            Codec.BOOL.fieldOf("allow_static_level").forGetter(o -> o.allowStaticLevel),
+            Codec.BOOL.fieldOf("allow_multiple").forGetter(o -> o.allowMultiple)
+    ).apply(i, SubLevelArgumentType::new));
+    public static final StreamCodec<ByteBuf, SubLevelArgumentType> STREAM_CODEC = new StreamCodec<>() {
+        private static final byte FLAG_MULTIPLE = 1;
+        private static final byte FLAG_STATIC_ALLOWED = 2;
+
+        @Override
+        public SubLevelArgumentType decode(final ByteBuf buf) {
+            final byte serialized = buf.readByte();
+            return new SubLevelArgumentType((serialized & FLAG_STATIC_ALLOWED) != 0, (serialized & FLAG_MULTIPLE) != 0);
+        }
+
+        @Override
+        public void encode(final ByteBuf buf, final SubLevelArgumentType arg) {
+            int serialized = 0;
+            if (arg.allowMultiple) {
+                serialized |= FLAG_MULTIPLE;
+            }
+            if (arg.allowStaticLevel) {
+                serialized |= FLAG_STATIC_ALLOWED;
+            }
+            buf.writeByte(serialized);
+        }
+    };
+    public static final SerializableArgument.Type<SubLevelArgumentType> TYPE = new SerializableArgument.Type<>(MAP_CODEC, STREAM_CODEC);
 
     public static final Function<SuggestionsBuilder, SuggestionsBuilder> NO_SUGGESTIONS = b -> b;
     public static final SimpleCommandExceptionType ERROR_SINGLE_SUB_LEVEL_REQUIRED =
@@ -73,16 +103,21 @@ public class SubLevelArgumentType implements ArgumentType<SubLevelTarget> {
         return subLevels.stream().findFirst().orElseThrow();
     }
 
-    public static SubLevelArgumentType singleSubLevel() {
-        return new SubLevelArgumentType(false, false);
+    @Override
+    public SerializableArgument.Type<SubLevelArgumentType> type() {
+        return TYPE;
     }
 
-    public static SubLevelArgumentType subLevels() {
-        return new SubLevelArgumentType(false, true);
+    public static ArgumentType<SubLevelTarget> singleSubLevel() {
+        return new SubLevelArgumentType(false, false).toBrigadier();
     }
 
-    public static SubLevelArgumentType subLevelsOrLevel() {
-        return new SubLevelArgumentType(true, true);
+    public static ArgumentType<SubLevelTarget> subLevels() {
+        return new SubLevelArgumentType(false, true).toBrigadier();
+    }
+
+    public static ArgumentType<SubLevelTarget> subLevelsOrLevel() {
+        return new SubLevelArgumentType(true, true).toBrigadier();
     }
 
     private static @NotNull List<Pair<SubLevelSelectorModifierType, SubLevelSelectorModifierType.Modifier>> parseSelectorArguments(final StringReader reader) throws CommandSyntaxException {
@@ -253,7 +288,7 @@ public class SubLevelArgumentType implements ArgumentType<SubLevelTarget> {
     }
 
     @Override
-    public <S> CompletableFuture<Suggestions> listSuggestions(final CommandContext<S> pContext, SuggestionsBuilder builder) {
+    public CompletableFuture<Suggestions> listSuggestions(final CommandContext<? extends SuggestionContext> pContext, SuggestionsBuilder builder) {
         final StringReader stringreader = new StringReader(builder.getInput());
         final int start = builder.getStart();
         stringreader.setCursor(start);
@@ -281,55 +316,4 @@ public class SubLevelArgumentType implements ArgumentType<SubLevelTarget> {
     public Collection<String> getExamples() {
         return EXAMPLES;
     }
-
-    public static class Info implements ArgumentTypeInfo<SubLevelArgumentType, SubLevelArgumentType.Info.Template> {
-        private static final byte FLAG_MULTIPLE = 1;
-        private static final byte FLAG_STATIC_ALLOWED = 2;
-
-        public void serializeToNetwork(final SubLevelArgumentType.Info.Template template, final FriendlyByteBuf byteBuf) {
-            int serialized = 0;
-            if (template.allowMultiple) {
-                serialized |= FLAG_MULTIPLE;
-            }
-
-            if (template.allowStaticLevel) {
-                serialized |= FLAG_STATIC_ALLOWED;
-            }
-
-            byteBuf.writeByte(serialized);
-        }
-
-        public SubLevelArgumentType.Info.Template deserializeFromNetwork(final FriendlyByteBuf arg) {
-            final byte serialized = arg.readByte();
-            return new SubLevelArgumentType.Info.Template((serialized & FLAG_MULTIPLE) != 0, (serialized & FLAG_STATIC_ALLOWED) != 0);
-        }
-
-        public void serializeToJson(final SubLevelArgumentType.Info.Template arg, final JsonObject jsonObject) {
-            jsonObject.addProperty("amount", arg.allowMultiple ? "single" : "multiple");
-            jsonObject.addProperty("type", arg.allowStaticLevel ? "players" : "entities");
-        }
-
-        public SubLevelArgumentType.Info.Template unpack(final SubLevelArgumentType arg) {
-            return new Template(arg.allowMultiple, arg.allowStaticLevel);
-        }
-
-        public final class Template implements ArgumentTypeInfo.Template<SubLevelArgumentType> {
-            final boolean allowMultiple;
-            final boolean allowStaticLevel;
-
-            Template(final boolean allowMultiple, final boolean allowStaticLevel) {
-                this.allowMultiple = allowMultiple;
-                this.allowStaticLevel = allowStaticLevel;
-            }
-
-            public SubLevelArgumentType instantiate(final CommandBuildContext commandBuildContext) {
-                return new SubLevelArgumentType(this.allowStaticLevel, this.allowMultiple);
-            }
-
-            public ArgumentTypeInfo<SubLevelArgumentType, ?> type() {
-                return SubLevelArgumentType.Info.this;
-            }
-        }
-    }
-
 }

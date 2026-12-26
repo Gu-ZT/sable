@@ -21,12 +21,13 @@ public class GameRendererMixin {
 
     @Shadow @Final private Minecraft minecraft;
 
-    @Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setup(Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/world/entity/Entity;ZZF)V", shift = At.Shift.BEFORE))
+    @Inject(method = "update", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;update(Lnet/minecraft/client/DeltaTracker;)V", shift = At.Shift.BEFORE))
     public void sable$setupCamera(final DeltaTracker deltaTracker, final CallbackInfo ci) {
         final CameraType cameraType = this.minecraft.options.getCameraType();
 
         if (cameraType == SableCameraTypes.SUB_LEVEL_VIEW || cameraType == SableCameraTypes.SUB_LEVEL_VIEW_UNLOCKED) {
-            final Entity vehicle = this.minecraft.cameraEntity.getVehicle();
+            final Entity cameraEntity = this.minecraft.getCameraEntity();
+            final Entity vehicle = cameraEntity != null ? cameraEntity.getVehicle() : null;
 
             if (vehicle != null) {
                 final SubLevel subLevel = Sable.HELPER.getContaining(this.minecraft.level, vehicle.position());

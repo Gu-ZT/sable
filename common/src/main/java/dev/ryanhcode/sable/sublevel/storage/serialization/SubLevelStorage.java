@@ -10,7 +10,7 @@ import dev.ryanhcode.sable.sublevel.storage.region.SubLevelRegionFile;
 import dev.ryanhcode.sable.sublevel.storage.region.SubLevelStorageFile;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectIterator;
-import net.minecraft.FileUtil;
+import net.minecraft.util.FileUtil;
 import net.minecraft.core.SectionPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.util.ExceptionCollector;
@@ -45,7 +45,7 @@ public class SubLevelStorage implements AutoCloseable {
     }
 
     private SubLevelRegionFile getRegionFile(final ChunkPos chunkPos) throws IOException {
-        final long longKey = ChunkPos.asLong(chunkPos.getRegionX(), chunkPos.getRegionZ());
+        final long longKey = ChunkPos.pack(chunkPos.getRegionX(), chunkPos.getRegionZ());
         final SubLevelRegionFile existingFile = this.regionCache.getAndMoveToFirst(longKey);
 
         if (existingFile != null) {
@@ -54,7 +54,7 @@ public class SubLevelStorage implements AutoCloseable {
 
         if (this.regionCache.size() >= MAX_CACHE_SIZE) {
             final SubLevelRegionFile last = this.regionCache.removeLast();
-            if (last.isEmpty() && SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+            if (last.isEmpty() && SableServerConfig.INSTANCE.subLevelStoragePruning) {
                 last.delete();
             } else {
                 last.close();
@@ -79,7 +79,7 @@ public class SubLevelStorage implements AutoCloseable {
         if (this.storageCache.size() >= MAX_CACHE_SIZE) {
             final SubLevelStorageFile last = this.storageCache.removeLast();
 
-            if (last.isEmpty() && SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+            if (last.isEmpty() && SableServerConfig.INSTANCE.subLevelStoragePruning) {
                 last.delete();
             } else {
                 last.close();
@@ -295,7 +295,7 @@ public class SubLevelStorage implements AutoCloseable {
             final SubLevelStorageFile storageFile = storageFiles.next();
 
             if (storageFile.isEmpty()) {
-                if (SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+                if (SableServerConfig.INSTANCE.subLevelStoragePruning) {
                     storageFile.delete();
                 } else {
                     storageFile.close();
@@ -310,7 +310,7 @@ public class SubLevelStorage implements AutoCloseable {
             final SubLevelRegionFile regionFile = regionFiles.next();
 
             if (regionFile.isEmpty()) {
-                if (SableServerConfig.SUB_LEVEL_STORAGE_PRUNING.get()) {
+                if (SableServerConfig.INSTANCE.subLevelStoragePruning) {
                     regionFile.delete();
                 } else {
                     regionFile.close();

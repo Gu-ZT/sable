@@ -4,7 +4,8 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -12,7 +13,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
-public record ClientboundStopTrackingSubLevelPacket(long plotCoordinate) implements SableTCPPacket {
+public record ClientboundStopTrackingSubLevelPacket(long plotCoordinate) implements SableTCPPacket, IClientboundPacket {
 
     public static final Type<ClientboundStopTrackingSubLevelPacket> TYPE = new Type<>(Sable.sablePath("stop_tracking_sub_level"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundStopTrackingSubLevelPacket> CODEC = StreamCodec.of((buf, value) -> value.write(buf), ClientboundStopTrackingSubLevelPacket::read);
@@ -31,8 +32,8 @@ public record ClientboundStopTrackingSubLevelPacket(long plotCoordinate) impleme
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        final Level level = context.level();
+    public void handleOnClient(final Player player) {
+        final Level level = player.level();
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
 
         if (container == null) {

@@ -72,7 +72,7 @@ public class ClientSableInterpolationState {
         }
 
         this.interpolationTick += this.estimatedServerTickSpeed;
-        this.interpolationTick = Mth.clamp(this.interpolationTick, this.mostRecentTick - this.getInterpolationDelay(), this.mostRecentTick + 1.5);
+        this.interpolationTick = Math.clamp(this.interpolationTick, this.mostRecentTick - this.getInterpolationDelay(), this.mostRecentTick + 1.5);
 
         this.latestDelay = this.mostRecentTick - this.interpolationTick + this.getInterpolationDelay();
 
@@ -113,7 +113,7 @@ public class ClientSableInterpolationState {
 
     public double getInterpolationDelay() {
 //        return 1.5f;
-        return SableClientConfig.INTERPOLATION_DELAY.getAsDouble();
+        return SableClientConfig.INSTANCE.client.interpolationDelay;
     }
 
     public void receiveInfo(final int msSinceLast, final int gameTick, final boolean stopped) {

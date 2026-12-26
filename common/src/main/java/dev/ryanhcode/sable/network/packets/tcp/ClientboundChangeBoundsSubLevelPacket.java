@@ -8,7 +8,8 @@ import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
 import dev.ryanhcode.sable.util.SableBufferUtils;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -19,7 +20,7 @@ import net.minecraft.world.level.Level;
 import java.util.Objects;
 
 public record ClientboundChangeBoundsSubLevelPacket(long plotCoordinate,
-                                                    BoundingBox3ic bounds) implements SableTCPPacket {
+                                                    BoundingBox3ic bounds) implements SableTCPPacket, IClientboundPacket {
 
     public static final Type<ClientboundChangeBoundsSubLevelPacket> TYPE = new CustomPacketPayload.Type<>(Sable.sablePath("change_bounds_sublevel"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundChangeBoundsSubLevelPacket> CODEC = StreamCodec.of((buf, value) -> value.write(buf), ClientboundChangeBoundsSubLevelPacket::read);
@@ -39,8 +40,8 @@ public record ClientboundChangeBoundsSubLevelPacket(long plotCoordinate,
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        final Level level = context.level();
+    public void handleOnClient(final Player player) {
+        final Level level = player.level();
 
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
 

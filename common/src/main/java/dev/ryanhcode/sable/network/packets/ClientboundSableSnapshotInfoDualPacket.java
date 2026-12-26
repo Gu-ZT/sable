@@ -6,7 +6,8 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.network.udp.SableUDPPacket;
 import dev.ryanhcode.sable.network.udp.SableUDPPacketType;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -14,7 +15,7 @@ import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.level.Level;
 
-public final class ClientboundSableSnapshotInfoDualPacket implements SableUDPPacket, SableTCPPacket {
+public final class ClientboundSableSnapshotInfoDualPacket implements SableUDPPacket, SableTCPPacket, IClientboundPacket {
     public static final Type<ClientboundSableSnapshotInfoDualPacket> TYPE = new Type<>(Sable.sablePath("snapshot_info_packet"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSableSnapshotInfoDualPacket> CODEC = StreamCodec.of((buf, value) -> value.encode(buf), ClientboundSableSnapshotInfoDualPacket::new);
     private final int msSinceLast;
@@ -32,8 +33,8 @@ public final class ClientboundSableSnapshotInfoDualPacket implements SableUDPPac
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        this.handleClient(context.level());
+    public void handleOnClient(final Player player) {
+        this.handleClient(player.level());
     }
 
     @Override

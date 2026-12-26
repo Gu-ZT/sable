@@ -4,7 +4,7 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.mixinterface.player_freezing.PlayerFreezeExtension;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.util.SableBufferUtils;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -15,7 +15,7 @@ import org.joml.Vector3dc;
 
 import java.util.UUID;
 
-public record ClientboundFreezePlayerPacket(UUID subLevelID, Vector3dc localPosition) implements SableTCPPacket {
+public record ClientboundFreezePlayerPacket(UUID subLevelID, Vector3dc localPosition) implements SableTCPPacket, IClientboundPacket {
 
     public static final Type<ClientboundFreezePlayerPacket> TYPE = new Type<>(Sable.sablePath("freeze_player"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundFreezePlayerPacket> CODEC = StreamCodec.of((buf, value) -> value.write(buf), ClientboundFreezePlayerPacket::read);
@@ -35,8 +35,7 @@ public record ClientboundFreezePlayerPacket(UUID subLevelID, Vector3dc localPosi
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        final Player player = context.player();
+    public void handleOnClient(final Player player) {
         assert player != null;
 
         ((PlayerFreezeExtension) player).sable$freezeTo(this.subLevelID, this.localPosition);

@@ -20,12 +20,12 @@ public class CameraMixin implements CameraWaterOcclusionExtension {
     private Vec3 position;
 
     @Shadow
-    private BlockGetter level;
+    private Level level;
 
     @Unique
     private boolean sable$ignoreOcclusion = false;
 
-    @ModifyReturnValue(method = "getFluidInCamera", at = @At("RETURN"))
+    @ModifyReturnValue(method = "getFogType", at = @At("RETURN"))
     public FogType sable$getFluidInCamera(final FogType original) {
         if (this.sable$ignoreOcclusion) {
             return original;
@@ -54,7 +54,7 @@ public class CameraMixin implements CameraWaterOcclusionExtension {
 
     @Override
     public boolean sable$isOccluded() {
-        final WaterOcclusionContainer<?> container = WaterOcclusionContainer.getContainer((Level) this.level);
+        final WaterOcclusionContainer<?> container = WaterOcclusionContainer.getContainer(this.level);
 
         if (container == null)
             return false;

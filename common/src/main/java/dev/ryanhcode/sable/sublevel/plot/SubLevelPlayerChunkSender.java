@@ -3,9 +3,7 @@ package dev.ryanhcode.sable.sublevel.plot;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
-import net.minecraft.network.protocol.game.DebugPackets;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
@@ -24,8 +22,7 @@ public class SubLevelPlayerChunkSender {
      * A version of {@link net.minecraft.server.network.PlayerChunkSender} that uses the plots light engine
      */
     public static void sendChunkPoiData(final ServerLevel level, final LevelChunk chunk) {
-        final ChunkPos chunkPos = chunk.getPos();
-        DebugPackets.sendPoiPacketsForChunk(level, chunkPos);
+        // DebugPackets.sendPoiPacketsForChunk removed in MC 26.x
     }
 
 }

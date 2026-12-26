@@ -7,6 +7,7 @@ import dev.ryanhcode.sable.physics.config.block_properties.PhysicsBlockPropertyT
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.LeavesBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -58,8 +59,8 @@ public class FragileBlockCallback implements BlockSubLevelCollisionCallback {
         if (state.getBlock() instanceof IceBlock) {
             final BlockState belowState = level.getBlockState(pos.below());
 
-            if (belowState.blocksMotion() || belowState.liquid()) {
-                level.setBlockAndUpdate(pos, IceBlock.meltsInto());
+            if (belowState.isSolid() || belowState.liquid()) {
+                level.setBlockAndUpdate(pos, Blocks.WATER.defaultBlockState());
             }
         }
 

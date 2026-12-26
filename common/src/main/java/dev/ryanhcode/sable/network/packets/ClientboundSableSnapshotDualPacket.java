@@ -10,7 +10,8 @@ import dev.ryanhcode.sable.network.udp.SableUDPPacketType;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.util.SableBufferUtils;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import io.netty.buffer.ByteBuf;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import net.minecraft.network.FriendlyByteBuf;
@@ -25,7 +26,7 @@ import org.joml.Vector3fc;
 import java.util.List;
 import java.util.Objects;
 
-public final class ClientboundSableSnapshotDualPacket implements SableUDPPacket, SableTCPPacket {
+public final class ClientboundSableSnapshotDualPacket implements SableUDPPacket, SableTCPPacket, IClientboundPacket {
     public static final Type<ClientboundSableSnapshotDualPacket> TYPE = new Type<>(Sable.sablePath("snapshot_packet"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSableSnapshotDualPacket> CODEC = StreamCodec.of((buf, value) -> value.encode(buf), ClientboundSableSnapshotDualPacket::new);
     private final int interpolationTick;
@@ -38,8 +39,8 @@ public final class ClientboundSableSnapshotDualPacket implements SableUDPPacket,
 
 
     @Override
-    public void handle(final PacketContext context) {
-        this.handleClient(context.level(), PacketReceiveMode.TCP);
+    public void handleOnClient(final Player player) {
+        this.handleClient(player.level(), PacketReceiveMode.TCP);
     }
 
     @Override

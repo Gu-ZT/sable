@@ -28,7 +28,7 @@ import dev.ryanhcode.sable.sublevel.plot.heat.SubLevelHeatMapManager;
 import dev.ryanhcode.sable.sublevel.storage.holding.GlobalSavedSubLevelPointer;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.ryanhcode.sable.util.LevelAccelerator;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.ryanhcode.sable.network.tcp.SableTCPPackets;
 import it.unimi.dsi.fastutil.objects.Object2ObjectMap;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectCollection;
@@ -155,7 +155,7 @@ public class ServerSubLevel extends SubLevel implements PhysicsPipelineBody {
     /**
      * @return packet sink for all players currently tracking this sub-level
      */
-    public VeilPacketManager.PacketSink playerSink() {
+    public SableTCPPackets.PacketSink playerSink() {
         return packet -> {
             for (final UUID uuid : this.trackingPlayers) {
                 final ServerPlayer player = (ServerPlayer) this.getLevel().getPlayerByUUID(uuid);
@@ -225,13 +225,13 @@ public class ServerSubLevel extends SubLevel implements PhysicsPipelineBody {
 
         final BoundingBox3dc bounds = this.boundingBox();
 
-        if (!this.isRemoved() && (bounds.minY() < SableConfig.SUB_LEVEL_REMOVE_MIN.getAsDouble() || bounds.maxY() > SableConfig.SUB_LEVEL_REMOVE_MAX.getAsDouble())) {
+        if (!this.isRemoved() && (bounds.minY() < SableConfig.INSTANCE.subLevel.subLevelRemoveMin || bounds.maxY() > SableConfig.INSTANCE.subLevel.subLevelRemoveMax)) {
             Sable.LOGGER.info("Sub-level {} has an extreme Y coordinate range, removing", this);
             this.markRemoved();
             return;
         }
 
-        if (SableConfig.SUB_LEVEL_SPLITTING.getAsBoolean()) {
+        if (SableConfig.INSTANCE.subLevel.subLevelSplitting) {
             this.heatMapManager.tick();
         }
     }

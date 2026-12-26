@@ -16,6 +16,7 @@ import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -29,13 +30,13 @@ public abstract class CameraMixin {
 
     @Shadow
     @Final
-    private static Vector3f FORWARDS;
+    private static Vector3fc FORWARDS;
     @Shadow
     @Final
-    private static Vector3f UP;
+    private static Vector3fc UP;
     @Shadow
     @Final
-    private static Vector3f LEFT;
+    private static Vector3fc LEFT;
     @Shadow
     @Final
     private Quaternionf rotation;
@@ -62,7 +63,7 @@ public abstract class CameraMixin {
 
     @Shadow protected abstract void setRotation(float f, float g, float roll);
 
-    @Redirect(method = "setup", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FFF)V", ordinal = 1))
+    @Redirect(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FFF)V", ordinal = 1), require = 0)
     private void sable$redirectSetRotation(final Camera camera, final float f, final float g, final float roll, @Local final ViewportEvent.ComputeCameraAngles event) {
         this.setRotation(event.getYaw() + 180.0f, -event.getPitch(), roll);
     }
@@ -88,7 +89,7 @@ public abstract class CameraMixin {
 
     @Inject(method = "setRotation(FFF)V", at = @At(value = "INVOKE", target = "Lorg/joml/Quaternionf;rotationYXZ(FFF)Lorg/joml/Quaternionf;", shift = At.Shift.AFTER))
     public void sable$rotateView(final float f, final float g, final float roll, final CallbackInfo ci) {
-        final float pt = Minecraft.getInstance().getTimer().getGameTimeDeltaPartialTick(true);
+        final float pt = Minecraft.getInstance().getDeltaTracker().getGameTimeDeltaPartialTick(true);
         final Quaterniond ridingOrientation = EntitySubLevelRotationHelper.getEntityOrientation(this.entity, (x) -> ((ClientSubLevel) x).renderPose(), pt, EntitySubLevelRotationHelper.Type.CAMERA);
 
         if (ridingOrientation != null) {

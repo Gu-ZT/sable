@@ -8,7 +8,8 @@ import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.util.SableBufferUtils;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.core.UUIDUtil;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -16,9 +17,9 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
 import java.util.UUID;
 
-public record ClientboundRecentlySplitSubLevelPacket(UUID splitSubLevelID, UUID splitFromID, Pose3d pose) implements SableTCPPacket {
-    public static Type<ClientboundRecentlySplitSubLevelPacket> TYPE = new Type<>(Sable.sablePath("recently_split_sub_level"));
-    public static StreamCodec<RegistryFriendlyByteBuf, ClientboundRecentlySplitSubLevelPacket> CODEC = StreamCodec.composite(
+public record ClientboundRecentlySplitSubLevelPacket(UUID splitSubLevelID, UUID splitFromID, Pose3d pose) implements SableTCPPacket, IClientboundPacket {
+    public static final Type<ClientboundRecentlySplitSubLevelPacket> TYPE = new Type<>(Sable.sablePath("recently_split_sub_level"));
+    public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundRecentlySplitSubLevelPacket> CODEC = StreamCodec.composite(
             UUIDUtil.STREAM_CODEC,
             ClientboundRecentlySplitSubLevelPacket::splitSubLevelID,
             UUIDUtil.STREAM_CODEC,
@@ -27,8 +28,9 @@ public record ClientboundRecentlySplitSubLevelPacket(UUID splitSubLevelID, UUID 
             ClientboundRecentlySplitSubLevelPacket::pose,
             ClientboundRecentlySplitSubLevelPacket::new);
 
-    public void handle(final PacketContext context) {
-        final SubLevelContainer container = SubLevelContainer.getContainer(context.level());
+    @Override
+    public void handleOnClient(final Player player) {
+        final SubLevelContainer container = SubLevelContainer.getContainer(player.level());
         if (container instanceof final ClientSubLevelContainer clientContainer) {
             final SubLevel subLevel = container.getSubLevel(this.splitSubLevelID);
             final SubLevel splitFrom = container.getSubLevel(this.splitFromID);

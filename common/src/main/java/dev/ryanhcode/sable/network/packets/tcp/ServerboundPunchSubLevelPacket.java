@@ -15,7 +15,7 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import dev.ryanhcode.sable.util.SableBufferUtils;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IServerboundPacket;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,7 +42,7 @@ import java.util.Objects;
  * @param direction direction in world space (or plot space of tracking sublevel)
  */
 public record ServerboundPunchSubLevelPacket(BlockPos punchedBlock, Vector3dc localPosition,
-                                             Vector3dc direction) implements SableTCPPacket {
+                                             Vector3dc direction) implements SableTCPPacket, IServerboundPacket {
     public static final Type<ServerboundPunchSubLevelPacket> TYPE = new Type<>(Sable.sablePath("punch_sub_level"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundPunchSubLevelPacket> CODEC = StreamCodec.of((buf, value) -> value.write(buf), ServerboundPunchSubLevelPacket::read);
 
@@ -63,8 +63,8 @@ public record ServerboundPunchSubLevelPacket(BlockPos punchedBlock, Vector3dc lo
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        final ServerLevel level = (ServerLevel) context.level();
+    public void handleOnServer(final Player player) {
+        final ServerLevel level = (ServerLevel) player.level();
 
         final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
 
@@ -73,7 +73,6 @@ public record ServerboundPunchSubLevelPacket(BlockPos punchedBlock, Vector3dc lo
             return;
         }
 
-        final Player player = context.player();
         if (!player.onGround() && !player.isInWater() && !player.getAbilities().flying && !player.onClimbable()) return;
 
         final ServerSubLevel standingSubLevel = (ServerSubLevel) Sable.HELPER.getTrackingSubLevel(player);
@@ -100,12 +99,12 @@ public record ServerboundPunchSubLevelPacket(BlockPos punchedBlock, Vector3dc lo
 
         final double attributeStrength = Objects.requireNonNull(player.getAttribute(SableAttributes.PUNCH_STRENGTH)).getValue();
         final int customCooldown = SableAttributes.getPushCooldownTicks(player);
-        if (!physicsSystem.tryPunch(player.getGameProfile().getId(), customCooldown)) {
+        if (!physicsSystem.tryPunch(player.getGameProfile().id(), customCooldown)) {
             return;
         }
-        player.getCooldowns().addCooldown(player.getMainHandItem().getItem(), customCooldown);
+        player.getCooldowns().addCooldown(player.getMainHandItem(), customCooldown);
 
-        final double downwardStrengthMultiplier = SableConfig.SUB_LEVEL_PUNCH_DOWNWARD_STRENGTH_MULTIPLIER.getAsDouble();
+        final double downwardStrengthMultiplier = SableConfig.INSTANCE.punching.subLevelPunchDownwardStrengthMultiplier;
 
         if (globalDirection.y < 0.0) {
             globalDirection.mul(1.0, downwardStrengthMultiplier, 1.0);
@@ -216,7 +215,7 @@ public record ServerboundPunchSubLevelPacket(BlockPos punchedBlock, Vector3dc lo
 
         final double generalizedInverseMass = massTracker.getInverseNormalMass(localPosition, localDirection);
         final double mass = 1.0 / generalizedInverseMass;
-        final double strengthMultiplier = SableConfig.SUB_LEVEL_PUNCH_STRENGTH_MULTIPLIER.getAsDouble();
+        final double strengthMultiplier = SableConfig.INSTANCE.punching.subLevelPunchStrengthMultiplier;
 
         return punchCurve(mass) * strengthMultiplier;
     }

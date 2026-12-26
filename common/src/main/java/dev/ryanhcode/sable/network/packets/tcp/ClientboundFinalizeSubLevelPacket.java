@@ -5,7 +5,8 @@ import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -13,7 +14,7 @@ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 
-public record ClientboundFinalizeSubLevelPacket(long plotCoordinate) implements SableTCPPacket {
+public record ClientboundFinalizeSubLevelPacket(long plotCoordinate) implements SableTCPPacket, IClientboundPacket {
 
     public static final Type<ClientboundFinalizeSubLevelPacket> TYPE = new Type<>(Sable.sablePath("finalize_sub_level"));
 
@@ -34,8 +35,8 @@ public record ClientboundFinalizeSubLevelPacket(long plotCoordinate) implements 
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        final Level level = context.level();
+    public void handleOnClient(final Player player) {
+        final Level level = player.level();
 
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
         if (container == null) {

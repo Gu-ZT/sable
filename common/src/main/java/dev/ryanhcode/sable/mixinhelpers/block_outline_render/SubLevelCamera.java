@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
+import org.joml.Vector3fc;
 
 @ApiStatus.Internal
 public class SubLevelCamera extends Camera {
@@ -20,6 +21,9 @@ public class SubLevelCamera extends Camera {
     private final Quaterniond inverseOrientation = new Quaterniond();
     private final Quaternionf inverseOrientationf = new Quaternionf();
     private final Vector3f rotationYXZ = new Vector3f();
+    private final Vector3f lookVector = new Vector3f(0.0F, 0.0F, -1.0F);
+    private final Vector3f upVector = new Vector3f(0.0F, 1.0F, 0.0F);
+    private final Vector3f leftVector = new Vector3f(-1.0F, 0.0F, 0.0F);
 
     private final BlockPos.MutableBlockPos blockPosition = new BlockPos.MutableBlockPos();
     private Vec3 pos = Vec3.ZERO;
@@ -30,7 +34,7 @@ public class SubLevelCamera extends Camera {
 
     public void setPose(@Nullable final Pose3dc pose) {
         if (pose != null) {
-            final Vec3 pos = pose.transformPositionInverse(this.renderCamera.getPosition());
+            final Vec3 pos = pose.transformPositionInverse(this.renderCamera.position());
 
             final Quaternionf rotation = this.rotation();
             this.renderCamera.rotation().mul(this.inverseOrientationf.set(pose.orientation().invert(this.inverseOrientation)), rotation);
@@ -40,20 +44,20 @@ public class SubLevelCamera extends Camera {
 
             rotation.getEulerAnglesYXZ(this.rotationYXZ);
 
-            this.getLookVector().set(0.0F, 0.0F, -1.0F).rotate(rotation);
-            this.getUpVector().set(0.0F, 1.0F, 0.0F).rotate(rotation);
-            this.getLeftVector().set(-1.0F, 0.0F, 0.0F).rotate(rotation);
+            this.lookVector.set(0.0F, 0.0F, -1.0F).rotate(rotation);
+            this.upVector.set(0.0F, 1.0F, 0.0F).rotate(rotation);
+            this.leftVector.set(-1.0F, 0.0F, 0.0F).rotate(rotation);
         } else {
-            this.pos = this.renderCamera.getPosition();
+            this.pos = this.renderCamera.position();
             this.blockPosition.set(this.pos.x, this.pos.y, this.pos.z);
-            this.rotationYXZ.set(this.renderCamera.getXRot(), this.renderCamera.getYRot(), 0);
+            this.rotationYXZ.set(this.renderCamera.xRot(), this.renderCamera.yRot(), 0);
 
             final Quaternionf rotation = this.rotation();
             rotation.set(this.renderCamera.rotation());
 
-            this.getLookVector().set(0.0F, 0.0F, -1.0F).rotate(rotation);
-            this.getUpVector().set(0.0F, 1.0F, 0.0F).rotate(rotation);
-            this.getLeftVector().set(-1.0F, 0.0F, 0.0F).rotate(rotation);
+            this.lookVector.set(0.0F, 0.0F, -1.0F).rotate(rotation);
+            this.upVector.set(0.0F, 1.0F, 0.0F).rotate(rotation);
+            this.leftVector.set(-1.0F, 0.0F, 0.0F).rotate(rotation);
         }
     }
 
@@ -63,28 +67,43 @@ public class SubLevelCamera extends Camera {
     }
 
     @Override
-    public @NotNull Vec3 getPosition() {
+    public @NotNull Vec3 position() {
         return this.pos;
     }
 
     @Override
-    public @NotNull BlockPos getBlockPosition() {
+    public @NotNull BlockPos blockPosition() {
         return this.blockPosition;
     }
 
     @Override
-    public float getXRot() {
+    public float xRot() {
         return (float) (180.0 / Math.PI * -this.rotationYXZ.x);
     }
 
     @Override
-    public float getYRot() {
+    public float yRot() {
         return (float) (180.0 / Math.PI * -this.rotationYXZ.y + 180.0);
     }
 
     @Override
-    public @NotNull Entity getEntity() {
-        return this.renderCamera.getEntity();
+    public Vector3fc forwardVector() {
+        return this.lookVector;
+    }
+
+    @Override
+    public Vector3fc upVector() {
+        return this.upVector;
+    }
+
+    @Override
+    public Vector3fc leftVector() {
+        return this.leftVector;
+    }
+
+    @Override
+    public @Nullable Entity entity() {
+        return this.renderCamera.entity();
     }
 
     @Override
@@ -98,23 +117,18 @@ public class SubLevelCamera extends Camera {
     }
 
     @Override
-    public @NotNull NearPlane getNearPlane() {
-        return this.renderCamera.getNearPlane();
+    public @NotNull NearPlane getNearPlane(final float fov) {
+        return this.renderCamera.getNearPlane(fov);
     }
 
     @Override
-    public @NotNull FogType getFluidInCamera() {
-        return this.renderCamera.getFluidInCamera();
+    public @NotNull FogType getFogType() {
+        return this.renderCamera.getFogType();
     }
 
     @Override
     public void reset() {
         this.renderCamera.reset();
-    }
-
-    @Override
-    public float getPartialTickTime() {
-        return this.renderCamera.getPartialTickTime();
     }
 
     public Camera getRenderCamera() {

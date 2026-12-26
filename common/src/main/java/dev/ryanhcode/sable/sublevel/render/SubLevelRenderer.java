@@ -6,7 +6,7 @@ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.ReachAroundSubLevelRenderDispatcher;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.SubLevelRenderDispatcher;
 import dev.ryanhcode.sable.sublevel.render.dispatcher.VanillaSubLevelRenderDispatcher;
-import foundry.veil.api.compat.SodiumCompat;
+import dev.ryanhcode.sable.mixin.AbstractSableMixinPlugin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 
@@ -78,7 +78,7 @@ public final class SubLevelRenderer {
         VANILLA {
             @Override
             public boolean isSupported() {
-                return !SodiumCompat.isLoaded();
+                return !AbstractSableMixinPlugin.isModLoaded("sodium");
             }
 
             @Override
@@ -89,7 +89,7 @@ public final class SubLevelRenderer {
         SODIUM_REACHAROUND {
             @Override
             public boolean isSupported() {
-                return SodiumCompat.isLoaded();
+                return AbstractSableMixinPlugin.isModLoaded("sodium");
             }
 
             @Override

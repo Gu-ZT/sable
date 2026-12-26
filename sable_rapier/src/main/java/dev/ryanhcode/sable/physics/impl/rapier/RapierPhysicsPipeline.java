@@ -49,7 +49,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.SoundType;
+import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.chunk.LevelChunkSection;
@@ -256,7 +256,7 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
                     if (blockState.isAir()) continue;
 
                     final SectionPos sectionPos = SectionPos.of(blockPos);
-                    final UploadingContraptionChunk chunk = chunks.computeIfAbsent(sectionPos.asLong(), longPos -> new UploadingContraptionChunk(new int[LevelChunkSection.SECTION_SIZE]));
+                    final UploadingContraptionChunk chunk = chunks.computeIfAbsent(sectionPos.asLong(), longPos -> new UploadingContraptionChunk(new int[16 * 16 * 16]));
 
                     final VoxelNeighborhoodState state = VoxelNeighborhoodState.CORNER;
                     final RapierVoxelColliderData colliderData = this.colliderBakery.getPhysicsDataForBlock(blockState);
@@ -333,7 +333,7 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
         this.accelerator.clearCache();
 
         // this means the x coordinate is the fastest changing, then z, then y
-        final int[] array = new int[LevelChunkSection.SECTION_SIZE];
+        final int[] array = new int[16 * 16 * 16];
 
         final SectionPos sectionPos = SectionPos.of(x, y, z);
 
@@ -713,11 +713,11 @@ public class RapierPhysicsPipeline implements PhysicsPipeline {
 
                 final Vec3 position = JOMLConversion.toMojang(globalPointA);
                 final float volumeScale = 0.4f;
-                final SoundType soundType = state.getSoundType();
+                final BlockSoundSet soundSet = state.getSounds(this.level);
 
-                this.level.playSound(null, position.x, position.y, position.z, soundType.getStepSound(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.6 - 0.2 + Math.random() * 0.4));
-                this.level.playSound(null, position.x, position.y, position.z, soundType.getHitSound(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (Math.random() * 0.4));
-                this.level.playSound(null, position.x, position.y, position.z, soundType.getPlaceSound(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.5 - 0.2 + Math.random() * 0.4));
+                soundSet.stepSound().ifPresent(s -> this.level.playSound(null, position.x, position.y, position.z, s.value(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.6 - 0.2 + Math.random() * 0.4)));
+                soundSet.hitSound().ifPresent(s -> this.level.playSound(null, position.x, position.y, position.z, s.value(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (Math.random() * 0.4)));
+                soundSet.placeSound().ifPresent(s -> this.level.playSound(null, position.x, position.y, position.z, s.value(), SoundSource.BLOCKS, 0.2f * volumeScale, (float) (0.5 - 0.2 + Math.random() * 0.4)));
             }
         }
     }

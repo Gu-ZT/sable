@@ -5,9 +5,11 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import net.minecraft.CrashReport;
 import net.minecraft.CrashReportCategory;
+import net.minecraft.CrashReportUtil;
 import net.minecraft.ReportedException;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
@@ -16,6 +18,9 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+
+import java.util.List;
+import java.util.function.BooleanSupplier;
 
 @Mixin(Entity.class)
 public abstract class EntityMixin {
@@ -30,10 +35,10 @@ public abstract class EntityMixin {
     private Level level;
 
     @Shadow
-    protected abstract void onInsideBlock(BlockState blockState);
+    protected abstract void onInsideBlock(BlockState blockState, BooleanSupplier centerInsideBlock);
 
-    @Inject(method = "checkInsideBlocks", at = @At("TAIL"))
-    protected void checkInsideBlocks(final CallbackInfo ci) {
+    @Inject(method = "checkInsideBlocks(Ljava/util/List;Lnet/minecraft/world/entity/InsideBlockEffectApplier$StepBasedCollector;)V", at = @At("TAIL"))
+    protected void checkInsideBlocks(final List<?> movements, final InsideBlockEffectApplier.StepBasedCollector effectCollector, final CallbackInfo ci) {
         final AABB bounds = this.getBoundingBox();
 
         final BoundingBox3d localBounds = new BoundingBox3d(bounds);
@@ -57,12 +62,12 @@ public abstract class EntityMixin {
                             final BlockState blockState = this.level.getBlockState(mutableBlockPos);
 
                             try {
-                                blockState.entityInside(this.level, mutableBlockPos, (Entity) (Object) this);
-                                this.onInsideBlock(blockState);
+                                blockState.entityInside(this.level, mutableBlockPos, (Entity) (Object) this, effectCollector, true);
+                                this.onInsideBlock(blockState, () -> true);
                             } catch (final Throwable var12) {
                                 final CrashReport crashReport = CrashReport.forThrowable(var12, "Colliding entity with block");
                                 final CrashReportCategory crashReportCategory = crashReport.addCategory("Block being collided with");
-                                CrashReportCategory.populateBlockDetails(crashReportCategory, this.level, mutableBlockPos, blockState);
+                                CrashReportUtil.populateBlockDetails(crashReportCategory, this.level, mutableBlockPos, blockState);
                                 throw new ReportedException(crashReport);
                             }
                         }

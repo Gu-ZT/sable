@@ -39,9 +39,9 @@ public class PhysicsChunkTicketManager {
 
     public static final double MAX_PREDICTION_DISTANCE = 20.0;
 
-    public static final TicketType<UUID> SUB_LEVEL_LOADED_TICKET_TYPE = TicketType.create(
-            "sable_sub_level_loaded",
-            UUID::compareTo
+    public static TicketType SUB_LEVEL_LOADED_TICKET_TYPE = new TicketType(
+            TicketType.NO_TIMEOUT,
+            TicketType.FLAG_LOADING | TicketType.FLAG_SIMULATION
     );
 
     /**
@@ -86,7 +86,7 @@ public class PhysicsChunkTicketManager {
 
         final LongOpenHashSet unloadedChunks = new LongOpenHashSet();
 
-        final boolean cannotUnloadPlayerInhabited = SableConfig.SUB_LEVELS_WITH_PLAYERS_CANNOT_UNLOAD.getAsBoolean();
+        final boolean cannotUnloadPlayerInhabited = SableConfig.INSTANCE.subLevel.subLevelsWithPlayersCannotUnload;
 
         final BoundingBox3d b = new BoundingBox3d();
         final BoundingBox3d b2 = new BoundingBox3d();
@@ -110,7 +110,7 @@ public class PhysicsChunkTicketManager {
 
             for (int x = chunkBounds.minX(); x <= chunkBounds.maxX(); x++) {
                 for (int z = chunkBounds.minZ(); z <= chunkBounds.maxZ(); z++) {
-                    final long l = ChunkPos.asLong(x, z);
+                    final long l = ChunkPos.pack(x, z);
 
                     if (!isChunkLoadedEnough(level, x, z) || unloadedChunks.contains(l)) {
                         arbitraryObject.onUnloaded(holdingChunkMap, new ChunkPos(x, z));
@@ -148,7 +148,7 @@ public class PhysicsChunkTicketManager {
             // Only do velocity prediction if there's at-least some movement (1 m/s)
             if (subLevel.lastPose().position().distanceSquared(subLevel.logicalPose().position()) > 0.05 * 0.05) {
                 system.getPipeline().getLinearVelocity(subLevel, velocity.zero()).mul(timeStep);
-                b2.move(0.0, Mth.clamp(velocity.y, -MAX_PREDICTION_DISTANCE, MAX_PREDICTION_DISTANCE), 0.0);
+                b2.move(0.0, Math.clamp(velocity.y, -MAX_PREDICTION_DISTANCE, MAX_PREDICTION_DISTANCE), 0.0);
                 b.expandTo(b2);
             }
 
@@ -160,7 +160,7 @@ public class PhysicsChunkTicketManager {
 
             for (int x = chunkBounds.minX(); x <= chunkBounds.maxX(); x++) {
                 for (int z = chunkBounds.minZ(); z <= chunkBounds.maxZ(); z++) {
-                    final long chunkLong = ChunkPos.asLong(x, z);
+                    final long chunkLong = ChunkPos.pack(x, z);
 
                     final boolean chunkLoadedEnough = isChunkLoadedEnough(level, x, z);
 
@@ -230,12 +230,11 @@ public class PhysicsChunkTicketManager {
             this.forcedInhabitedChunks.put(chunkLong, set = new ObjectArraySet<>(1));
         }
 
-        final Ticket<UUID> newChunkTicket = new Ticket<>(PhysicsChunkTicketManager.SUB_LEVEL_LOADED_TICKET_TYPE, ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING), subLevelId);
+        final Ticket newChunkTicket = new Ticket(PhysicsChunkTicketManager.SUB_LEVEL_LOADED_TICKET_TYPE, ChunkLevel.byStatus(FullChunkStatus.ENTITY_TICKING));
         final InhabitedChunkTicket newSableTicket = new InhabitedChunkTicket(subLevelId, gameTime, newChunkTicket);
 
         if (set.add(newSableTicket)) {
-            distanceManager.addTicket(chunkLong, newChunkTicket);
-            distanceManager.tickingTicketsTracker.addTicket(chunkLong, newChunkTicket);
+            distanceManager.ticketStorage.addTicket(chunkLong, newChunkTicket);
 
             level.getChunk(x, z, ChunkStatus.FULL, true);
         } else {
@@ -295,10 +294,9 @@ public class PhysicsChunkTicketManager {
                 final boolean outdated = ticket.lastInhabitedTick() < gameTime - 20;
 
                 if (outdated) {
-                    final Ticket<UUID> chunkTicket = ticket.getTicket();
+                    final Ticket chunkTicket = ticket.getTicket();
 
-                    distanceManager.removeTicket(chunkLong, chunkTicket);
-                    distanceManager.tickingTicketsTracker.removeTicket(chunkLong, chunkTicket);
+                    distanceManager.ticketStorage.removeTicket(chunkLong, chunkTicket);
                     setIter.remove();
                 }
             }
@@ -433,6 +431,6 @@ public class PhysicsChunkTicketManager {
         }
 
         final DistanceManager distanceManager = level.getChunkSource().chunkMap.getDistanceManager();
-        return distanceManager.inBlockTickingRange(ChunkPos.asLong(x, z));
+        return distanceManager.inBlockTickingRange(ChunkPos.pack(x, z));
     }
 }

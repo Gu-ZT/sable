@@ -1,23 +1,30 @@
 package dev.ryanhcode.sable.mixin.entity.entity_rotations_and_riding;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
 import dev.ryanhcode.sable.mixinhelpers.camera.camera_rotation.EntitySubLevelRotationHelper;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
-import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+import java.util.Collections;
+import java.util.Map;
+import java.util.WeakHashMap;
 
 /**
  * Rotates entity rendering to match the sub-level's rotation
@@ -25,49 +32,54 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
 
-    @Shadow private Level level;
     @Unique
-    private boolean sable$rotated = false;
+    private final Map<EntityRenderState, Quaternionf> sable$orientations = Collections.synchronizedMap(new WeakHashMap<>());
 
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;translate(DDD)V", shift = At.Shift.AFTER, ordinal = 0))
-    private <E extends Entity> void sable$rotateEntity(final E entity, final double d, final double e, final double f, final float g, final float h, final PoseStack poseStack, final MultiBufferSource multiBufferSource, final int i, final CallbackInfo ci) {
-        if (!EntitySubLevelUtil.shouldKick(entity)) {
+    @Unique
+    private final Map<EntityRenderState, double[]> sable$offsets = Collections.synchronizedMap(new WeakHashMap<>());
+
+    @Inject(method = "extractEntity", at = @At("RETURN"))
+    private <E extends Entity> void sable$extractRotation(final E entity, final float partialTicks, final CallbackInfoReturnable<EntityRenderState> cir) {
+        final EntityRenderState state = cir.getReturnValue();
+        if (state == null || !EntitySubLevelUtil.shouldKick(entity)) {
             return;
         }
 
-        final Quaterniond orientation = EntitySubLevelRotationHelper.getEntityOrientation(entity, x -> ((ClientSubLevel) x).renderPose(), h, EntitySubLevelRotationHelper.Type.ENTITY);
-
+        final Quaterniond orientation = EntitySubLevelRotationHelper.getEntityOrientation(entity, x -> ((ClientSubLevel) x).renderPose(), partialTicks, EntitySubLevelRotationHelper.Type.ENTITY);
         if (orientation == null) {
+            this.sable$orientations.remove(state);
+            this.sable$offsets.remove(state);
+            return;
+        }
+
+        final Vec3 eyeOffset = entity.getEyePosition().subtract(entity.position());
+        final Vec3 offset = Sable.HELPER.getEyePositionInterpolated(entity, partialTicks).subtract(entity.getEyePosition(partialTicks));
+
+        this.sable$orientations.put(state, new Quaternionf(orientation));
+        this.sable$offsets.put(state, new double[]{offset.x, offset.y, offset.z, eyeOffset.x, eyeOffset.y, eyeOffset.z});
+    }
+
+    @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+    private <S extends EntityRenderState> void sable$rotateEntity(final EntityRenderer<?, ? super S> renderer,
+                                                                  final S renderState,
+                                                                  final PoseStack poseStack,
+                                                                  final SubmitNodeCollector submitNodeCollector,
+                                                                  final CameraRenderState camera,
+                                                                  final Operation<Void> original) {
+        final Quaternionf orientation = this.sable$orientations.get(renderState);
+        final double[] offsets = this.sable$offsets.get(renderState);
+
+        if (orientation == null || offsets == null) {
+            original.call(renderer, renderState, poseStack, submitNodeCollector, camera);
             return;
         }
 
         poseStack.pushPose();
-
-        final Vec3 eyeOffset = entity.getEyePosition().subtract(entity.position());
-
-        final Vec3 offset = Sable.HELPER.getEyePositionInterpolated(entity, h).subtract(entity.getEyePosition(h));
-        poseStack.translate(offset.x, offset.y, offset.z);
-
-        poseStack.translate(eyeOffset.x, eyeOffset.y, eyeOffset.z);
-        poseStack.mulPose(new Quaternionf(orientation));
-        poseStack.translate(-eyeOffset.x, -eyeOffset.y, -eyeOffset.z);
-
-        this.sable$rotated = true;
-    }
-
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;isInvisible()Z"))
-    private void sable$popPose1(final Entity entity, final double d, final double e, final double f, final float g, final float h, final PoseStack poseStack, final MultiBufferSource multiBufferSource, final int i, final CallbackInfo ci) {
-        if (this.sable$rotated) {
-            poseStack.popPose();
-            this.sable$rotated = false;
-        }
-    }
-
-    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;popPose()V", shift = At.Shift.BEFORE))
-    private void sable$popPose2(final Entity entity, final double d, final double e, final double f, final float g, final float h, final PoseStack poseStack, final MultiBufferSource multiBufferSource, final int i, final CallbackInfo ci) {
-        if (this.sable$rotated) {
-            poseStack.popPose();
-            this.sable$rotated = false;
-        }
+        poseStack.translate(offsets[0], offsets[1], offsets[2]);
+        poseStack.translate(offsets[3], offsets[4], offsets[5]);
+        poseStack.rotate(orientation);
+        poseStack.translate(-offsets[3], -offsets[4], -offsets[5]);
+        original.call(renderer, renderState, poseStack, submitNodeCollector, camera);
+        poseStack.popPose();
     }
 }

@@ -12,28 +12,18 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.commands.ArgProvider;
 import net.minecraft.server.commands.data.DataAccessor;
-import net.minecraft.server.commands.data.DataCommands;
 
 import java.util.Locale;
 import java.util.function.Function;
 
 public class SubLevelDataAccessor implements DataAccessor {
-    public static final Function<String, DataCommands.DataProvider> PROVIDER = string -> new DataCommands.DataProvider() {
-        @Override
-        public DataAccessor access(final CommandContext<CommandSourceStack> commandContext) throws CommandSyntaxException {
-            return new SubLevelDataAccessor((ServerSubLevel) SubLevelArgumentType.getSingleSubLevel(commandContext, string));
-        }
-
-        @Override
-        public ArgumentBuilder<CommandSourceStack, ?> wrap(
-                final ArgumentBuilder<CommandSourceStack, ?> argumentBuilder, final Function<ArgumentBuilder<CommandSourceStack, ?>, ArgumentBuilder<CommandSourceStack, ?>> function
-        ) {
-            return argumentBuilder.then(
-                    Commands.literal("sub_level").then(function.apply(Commands.argument(string, SubLevelArgumentType.singleSubLevel())))
-            );
-        }
-    };
+    public static final ArgProvider.Factory<DataAccessor> PROVIDER = string -> ArgProvider.create(
+            "sub_level",
+            () -> Commands.argument(string, SubLevelArgumentType.singleSubLevel()),
+            commandContext -> new SubLevelDataAccessor(SubLevelArgumentType.getSingleSubLevel(commandContext, string))
+    );
     private final ServerSubLevel subLevel;
 
     public SubLevelDataAccessor(final ServerSubLevel subLevel) {

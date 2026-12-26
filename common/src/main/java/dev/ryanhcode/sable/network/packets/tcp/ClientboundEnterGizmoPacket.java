@@ -3,13 +3,14 @@ package dev.ryanhcode.sable.network.packets.tcp;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.SableClient;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 
-public record ClientboundEnterGizmoPacket() implements SableTCPPacket {
+public record ClientboundEnterGizmoPacket() implements SableTCPPacket, IClientboundPacket {
 
     public static final Type<ClientboundEnterGizmoPacket> TYPE = new Type<>(Sable.sablePath("enter_gizmo_mode"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundEnterGizmoPacket> CODEC = StreamCodec.of((buf, value) -> value.write(buf), ClientboundEnterGizmoPacket::read);
@@ -28,7 +29,7 @@ public record ClientboundEnterGizmoPacket() implements SableTCPPacket {
     }
 
     @Override
-    public void handle(final PacketContext context) {
+    public void handleOnClient(final Player player) {
         SableClient.GIZMO_HANDLER.start();
     }
 }

@@ -12,7 +12,8 @@ import dev.ryanhcode.sable.network.client.SubLevelSnapshotInterpolator;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.util.SableBufferUtils;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -24,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
 import java.util.UUID;
 
 public record ClientboundStartTrackingSubLevelPacket(long plotCoordinate, UUID subLevelID, Pose3dc lastPose, Pose3d pose,
-                                                     BoundingBox3ic bounds, @Nullable String name, int gameTick) implements SableTCPPacket {
+                                                     BoundingBox3ic bounds, @Nullable String name, int gameTick) implements SableTCPPacket, IClientboundPacket {
 
     public static final Type<ClientboundStartTrackingSubLevelPacket> TYPE = new CustomPacketPayload.Type<>(Sable.sablePath("start_tracking_sub_level"));
 
@@ -57,8 +58,8 @@ public record ClientboundStartTrackingSubLevelPacket(long plotCoordinate, UUID s
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        final Level level = context.level();
+    public void handleOnClient(final Player player) {
+        final Level level = player.level();
 
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
         if (!(container instanceof final ClientSubLevelContainer clientContainer)) {

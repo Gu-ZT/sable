@@ -392,7 +392,7 @@ public class SubLevelPhysicsSystem implements SubLevelObserver {
 
                 if (!section.hasOnlyAir()) {
                     final int sectionY = chunk.getSectionYFromSectionIndex(i);
-                    this.pipeline.handleChunkSectionAddition(section, global.x, sectionY, global.z, true);
+                    this.pipeline.handleChunkSectionAddition(section, global.x(), sectionY, global.z(), true);
                 }
             }
         }
@@ -423,7 +423,7 @@ public class SubLevelPhysicsSystem implements SubLevelObserver {
             return false;
         }
 
-        final int newCooldown = Math.max(SableConfig.SUB_LEVEL_PUNCH_COOLDOWN_TICKS.getAsInt(), cooldownAttempt);
+        final int newCooldown = Math.max(SableConfig.INSTANCE.punching.subLevelPunchCooldownTicks, cooldownAttempt);
         this.punchCooldowns.put(player, newCooldown);
         return true;
     }

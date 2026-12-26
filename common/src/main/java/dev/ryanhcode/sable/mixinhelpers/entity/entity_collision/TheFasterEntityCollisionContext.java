@@ -15,7 +15,7 @@ public class TheFasterEntityCollisionContext extends EntityCollisionContext {
     private final Entity entity;
 
     public TheFasterEntityCollisionContext(final Entity entity) {
-        super(false, 0.0, ItemStack.EMPTY, atack -> false, entity);
+        super(false, false, 0.0, ItemStack.EMPTY, false, entity);
         this.entity = entity;
     }
 
@@ -26,7 +26,7 @@ public class TheFasterEntityCollisionContext extends EntityCollisionContext {
 
     @Override
     public boolean canStandOnFluid(final FluidState fluidState, final FluidState fluidState2) {
-        return this.entity instanceof final LivingEntity livingEntity && livingEntity.canStandOnFluid(fluidState2) && !fluidState.getType().isSame(fluidState2.getType());
+        return this.entity instanceof final LivingEntity livingEntity && livingEntity.canStandOnFluid(fluidState2) && fluidState.getType() != fluidState2.getType();
     }
 
     @Override

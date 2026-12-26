@@ -4,7 +4,8 @@ import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysics;
 import dev.ryanhcode.sable.physics.config.dimension_physics.DimensionPhysicsData;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IClientboundPacket;
+import net.minecraft.world.entity.player.Player;
 import io.netty.buffer.ByteBuf;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.registries.Registries;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.Level;
 import java.util.ArrayList;
 import java.util.List;
 
-public record ClientboundDimensionPhysicsPacket(List<DimensionPhysics> dimensionPhysics) implements SableTCPPacket {
+public record ClientboundDimensionPhysicsPacket(List<DimensionPhysics> dimensionPhysics) implements SableTCPPacket, IClientboundPacket {
     public static final CustomPacketPayload.Type<ClientboundDimensionPhysicsPacket> TYPE = new CustomPacketPayload.Type<>(Sable.sablePath("dimension_physics"));
 
     public static final StreamCodec<ByteBuf, ClientboundDimensionPhysicsPacket> CODEC = StreamCodec.composite(
@@ -30,14 +31,12 @@ public record ClientboundDimensionPhysicsPacket(List<DimensionPhysics> dimension
 
 
     @Override
-    public void handle(final PacketContext context) {
-        Minecraft.getInstance().execute(() -> {
-            DimensionPhysicsData.clearPhysics();
-            for (final DimensionPhysics dimensionPhysic : this.dimensionPhysics) {
-                final ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dimensionPhysic.dimension());
-                DimensionPhysicsData.putPhysics(dimension, dimensionPhysic);
-            }
-        });
+    public void handleOnClient(final Player player) {
+        DimensionPhysicsData.clearPhysics();
+        for (final DimensionPhysics dimensionPhysic : this.dimensionPhysics) {
+            final ResourceKey<Level> dimension = ResourceKey.create(Registries.DIMENSION, dimensionPhysic.dimension());
+            DimensionPhysicsData.putPhysics(dimension, dimensionPhysic);
+        }
     }
 
     @Override

@@ -7,12 +7,14 @@ import dev.ryanhcode.sable.network.tcp.SableTCPPacket;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.util.SableBufferUtils;
-import foundry.veil.api.network.handler.PacketContext;
+import dev.anvilcraft.lib.v2.network.packet.IServerboundPacket;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.permissions.Permissions;
 import org.joml.Vector3d;
 
 import java.util.UUID;
@@ -23,7 +25,7 @@ import java.util.UUID;
  * @param subLevel sub-level id
  * @param position position
  */
-public record ServerboundGizmoMoveSubLevelPacket(UUID subLevel, Vector3d position) implements SableTCPPacket {
+public record ServerboundGizmoMoveSubLevelPacket(UUID subLevel, Vector3d position) implements SableTCPPacket, IServerboundPacket {
 
     public static final Type<ServerboundGizmoMoveSubLevelPacket> TYPE = new Type<>(Sable.sablePath("gizmo_move_sub_level"));
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundGizmoMoveSubLevelPacket> CODEC = StreamCodec.of((buf, value) -> value.write(buf), ServerboundGizmoMoveSubLevelPacket::read);
@@ -46,13 +48,13 @@ public record ServerboundGizmoMoveSubLevelPacket(UUID subLevel, Vector3d positio
     }
 
     @Override
-    public void handle(final PacketContext context) {
-        final ServerLevel level = (ServerLevel) context.level();
+    public void handleOnServer(final Player player) {
+        final ServerLevel level = (ServerLevel) player.level();
 
         final ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
 
-        if (!context.player().hasPermissions(1)) {
-            Sable.LOGGER.warn("Player {} tried to move a sub-level with gizmo without permission", context.player().getGameProfile().getName());
+        if (!player.permissions().hasPermission(Permissions.COMMANDS_MODERATOR)) {
+            Sable.LOGGER.warn("Player {} tried to move a sub-level with gizmo without permission", player.getGameProfile().name());
             return;
         }
 

@@ -69,12 +69,12 @@ public class SableUDPServer {
      * @return if UDP packets can be sent to the player
      */
     public boolean isConnectedTo(final ServerPlayer player) {
-        if (!SableConfig.ATTEMPT_UDP_NETWORKING.get()) {
+        if (!SableConfig.INSTANCE.networking.attemptUdpNetworking) {
             return false;
         }
 
         if (player.connection.getRemoteAddress() instanceof LocalAddress) {
-            if (player.server.isSingleplayer() && player.server.isSingleplayerOwner(player.getGameProfile()))
+            if (this.server.isSingleplayer() && this.server.isSingleplayerOwner(player.nameAndId()))
                 return true;
         }
 
@@ -160,7 +160,7 @@ public class SableUDPServer {
         this.udpAuthStates.put(player.connection.connection, authState);
 
         // Send the token to the client
-        if (SableConfig.ATTEMPT_UDP_NETWORKING.get()) {
+        if (SableConfig.INSTANCE.networking.attemptUdpNetworking) {
             player.connection.send(new ClientboundCustomPayloadPacket(new ClientboundSableUDPActivationPacket(token)));
         }
     }

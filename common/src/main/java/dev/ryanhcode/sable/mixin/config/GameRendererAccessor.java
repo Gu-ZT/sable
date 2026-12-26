@@ -1,15 +1,11 @@
 package dev.ryanhcode.sable.mixin.config;
 
 import net.minecraft.client.renderer.GameRenderer;
-import net.minecraft.client.renderer.ShaderInstance;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.gen.Accessor;
 
-import java.util.Map;
-
+/**
+ * Obsolete in MC 26.4.1: {@code ShaderInstance} and {@code GameRenderer#shaders} were replaced by Blaze3D {@code RenderPipeline}.
+ */
 @Mixin(GameRenderer.class)
 public interface GameRendererAccessor {
-
-    @Accessor
-    Map<String, ShaderInstance> getShaders();
 }

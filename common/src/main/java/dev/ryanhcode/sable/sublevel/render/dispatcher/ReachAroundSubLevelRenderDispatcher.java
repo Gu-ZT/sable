@@ -4,14 +4,17 @@ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import dev.ryanhcode.sable.sublevel.render.SubLevelRenderData;
 import dev.ryanhcode.sable.sublevel.render.vanilla.VanillaChunkedSubLevelRenderData;
 import dev.ryanhcode.sable.sublevel.render.vanilla.VanillaSingleSubLevelRenderData;
-import net.minecraft.Util;
 import net.minecraft.client.Camera;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.RenderBuffers;
 import net.minecraft.client.renderer.SectionBufferBuilderPool;
+import net.minecraft.client.renderer.chunk.SectionCompiler;
 import net.minecraft.client.renderer.chunk.SectionRenderDispatcher;
+import net.minecraft.util.Util;
+import net.minecraft.util.profiling.Profiler;
+import net.minecraft.util.profiling.ProfilerFiller;
 
 public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDispatcher {
 
@@ -27,23 +30,29 @@ public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDi
     private SectionRenderDispatcher getSectionRenderDispatcher(final LevelRenderer levelRenderer, final ClientLevel level) {
         if (this.sectionRenderDispatcher == null) {
             final Minecraft minecraft = Minecraft.getInstance();
-            final RenderBuffers renderBuffers = minecraft.renderBuffers();
+            final RenderBuffers renderBuffers = minecraft.gameRenderer.renderBuffers();
+            final SectionCompiler sectionCompiler = new SectionCompiler(
+                    minecraft.options.ambientOcclusion().get(),
+                    minecraft.options.cutoutLeaves().get(),
+                    minecraft.getModelManager().getBlockStateModelSet(),
+                    minecraft.getModelManager().getFluidStateModelSet(),
+                    minecraft.getBlockColors()
+            );
 
             this.sectionRenderDispatcher = new SectionRenderDispatcher(
-                    level, levelRenderer, Util.backgroundExecutor(), renderBuffers, minecraft.getBlockRenderer(), minecraft.getBlockEntityRenderDispatcher()
+                    Util.backgroundExecutor(), renderBuffers, sectionCompiler, section -> {}
             );
 
             this.sectionRenderDispatcher.bufferPool = this.sectionBufferPool;
         }
 
-        this.sectionRenderDispatcher.setLevel(level);
         return this.sectionRenderDispatcher;
     }
 
     @Override
     public void rebuild(final Iterable<ClientSubLevel> sublevels) {
         if (this.sectionRenderDispatcher != null) {
-            this.sectionRenderDispatcher.blockUntilClear();
+            this.sectionRenderDispatcher.clearCompileQueue();
         }
 
         super.rebuild(sublevels);
@@ -65,12 +74,17 @@ public class ReachAroundSubLevelRenderDispatcher extends VanillaSubLevelRenderDi
     @Override
     public void preRenderChunks(final Camera camera) {
         if (this.sectionRenderDispatcher != null) {
-            final Minecraft minecraft = Minecraft.getInstance();
-            this.sectionRenderDispatcher.setCamera(camera.getPosition());
+            this.sectionRenderDispatcher.setCameraPosition(camera.position());
 
-            minecraft.getProfiler().push("sub_level_upload");
-            this.sectionRenderDispatcher.uploadAllPendingUploads();
-            minecraft.getProfiler().pop();
+            final ProfilerFiller profiler = Profiler.get();
+            profiler.push("sub_level_upload");
+            this.sectionRenderDispatcher.lock();
+            try {
+                this.sectionRenderDispatcher.uploadTerrainBuffersToGpu();
+            } finally {
+                this.sectionRenderDispatcher.unlock();
+            }
+            profiler.pop();
         }
     }
 

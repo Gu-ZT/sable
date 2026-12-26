@@ -1,11 +1,12 @@
 package dev.ryanhcode.sable.sublevel.storage;
 
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
-import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.datafix.DataFixTypes;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.level.saveddata.SavedDataType;
 
 import java.util.BitSet;
 
@@ -21,20 +22,22 @@ public class SubLevelOccupancySavedData extends SavedData {
     }
 
     public static SubLevelOccupancySavedData getOrLoad(final ServerLevel level) {
-        return level.getChunkSource().getDataStorage().computeIfAbsent(
-                new Factory<>(
-                        () -> new SubLevelOccupancySavedData(level),
-                        (tag, provider) -> SubLevelOccupancySavedData.load(level, tag),
-                        DataFixTypes.LEVEL
+        final SavedDataType<SubLevelOccupancySavedData> type = new SavedDataType<>(
+                Sable.sablePath(FILE_ID),
+                () -> new SubLevelOccupancySavedData(level),
+                CompoundTag.CODEC.xmap(
+                        tag -> SubLevelOccupancySavedData.load(level, tag),
+                        data -> data.save(new CompoundTag())
                 ),
-                SubLevelOccupancySavedData.FILE_ID);
+                DataFixTypes.LEVEL
+        );
+        return level.getChunkSource().getDataStorage().computeIfAbsent(type);
     }
-
 
     private static SubLevelOccupancySavedData load(final ServerLevel level, final CompoundTag tag) {
         final SubLevelOccupancySavedData data = new SubLevelOccupancySavedData(level);
 
-        final long[] longArray = tag.getLongArray("sub_level_occupancy");
+        final long[] longArray = tag.getLongArray("sub_level_occupancy").orElse(new long[0]);
 
         if (longArray.length > 0) {
             final BitSet occupancyData = BitSet.valueOf(longArray);
@@ -50,13 +53,11 @@ public class SubLevelOccupancySavedData extends SavedData {
         return data;
     }
 
-    @Override
-    public CompoundTag save(final CompoundTag compoundTag, final HolderLookup.Provider provider) {
+    public CompoundTag save(final CompoundTag compoundTag) {
         final SubLevelContainer container = SubLevelContainer.getContainer(this.level);
         assert container != null : "Sub-level container is null";
 
         final BitSet occupancy = container.getOccupancy();
-
         final long[] longArray = occupancy.toLongArray();
 
         compoundTag.putLongArray("sub_level_occupancy", longArray);

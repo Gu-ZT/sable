@@ -35,7 +35,10 @@ public abstract class OptionsScreenMixin extends Screen {
         final LinearLayout layout = LinearLayout.vertical();
 
         final Button sableButton = Button.builder(SubLevelSettingsScreen.TITLE, (event) -> {
-            this.minecraft.setScreen(new SubLevelSettingsScreen(this, this.options, SubLevelSettingsScreen.TITLE));
+            final Screen configScreen = SubLevelSettingsScreen.create(this);
+            if (configScreen != null) {
+                this.minecraft.gui.setScreen(configScreen);
+            }
         }).pos(0, 30).size(150, 20).build();
 
         layout.addChild(original);

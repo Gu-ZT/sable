@@ -15,6 +15,7 @@ import io.netty.channel.local.LocalServerChannel;
 import io.netty.channel.socket.nio.NioDatagramChannel;
 import net.minecraft.network.protocol.PacketFlow;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.EventLoopGroupHolder;
 import net.minecraft.server.network.ServerConnectionListener;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -46,7 +47,7 @@ public class ServerConnectionListenerMixin implements ServerConnectionListenerEx
 
     @Inject(method = "startTcpServerListener", at = @At("HEAD"))
     private void sable$startTcpServerListener(final InetAddress inetAddress, final int port, final CallbackInfo ci) {
-        if (SableConfig.DISABLE_UDP_PIPELINE.get()) {
+        if (SableConfig.INSTANCE.networking.disableUdpPipeline) {
             return;
         }
 
@@ -54,12 +55,12 @@ public class ServerConnectionListenerMixin implements ServerConnectionListenerEx
             final Class<? extends Channel> channelClass;
             final EventLoopGroup eventLoopGroup;
 
-            if (Epoll.isAvailable() && this.server.isEpollEnabled()) {
+            if (Epoll.isAvailable() && this.server.useNativeTransport()) {
                 channelClass = EpollDatagramChannel.class;
-                eventLoopGroup = ServerConnectionListener.SERVER_EPOLL_EVENT_GROUP.get();
+                eventLoopGroup = EventLoopGroupHolder.remote(true).serverEventLoopGroup();
             } else {
                 channelClass = NioDatagramChannel.class;
-                eventLoopGroup = ServerConnectionListener.SERVER_EVENT_GROUP.get();
+                eventLoopGroup = EventLoopGroupHolder.remote(false).serverEventLoopGroup();
             }
 
             Sable.LOGGER.info("Adding UDP server channel future");
@@ -83,7 +84,7 @@ public class ServerConnectionListenerMixin implements ServerConnectionListenerEx
 
     @Inject(method = "startMemoryChannel", at = @At("TAIL"))
     private void sable$startMemoryChannel(final CallbackInfoReturnable<SocketAddress> cir) {
-        if (SableConfig.DISABLE_UDP_PIPELINE.get()) {
+        if (SableConfig.INSTANCE.networking.disableUdpPipeline) {
             return;
         }
 
@@ -100,7 +101,7 @@ public class ServerConnectionListenerMixin implements ServerConnectionListenerEx
                             ServerConnectionListenerMixin.this.sable$setupChannel(channel);
                         }
                     })
-                    .group(ServerConnectionListener.SERVER_EVENT_GROUP.get())
+                    .group(EventLoopGroupHolder.local().serverEventLoopGroup())
                     .localAddress(LocalAddress.ANY)
                     .bind()
                     .syncUninterruptibly());

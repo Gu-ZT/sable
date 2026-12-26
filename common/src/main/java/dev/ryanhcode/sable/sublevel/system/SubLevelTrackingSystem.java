@@ -16,7 +16,7 @@ import dev.ryanhcode.sable.sublevel.plot.LevelPlot;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
 import dev.ryanhcode.sable.sublevel.plot.SubLevelPlayerChunkSender;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
-import foundry.veil.api.network.VeilPacketManager;
+import dev.ryanhcode.sable.network.tcp.SableTCPPackets;
 import it.unimi.dsi.fastutil.objects.Object2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.objects.ObjectArrayList;
 import it.unimi.dsi.fastutil.objects.ObjectList;
@@ -57,11 +57,11 @@ public class SubLevelTrackingSystem implements SubLevelObserver {
     private static long getSubLevelLong(final ServerSubLevel subLevel, final SubLevelContainer subLevels) {
         final Vector2i origin = subLevels.getOrigin();
         final ChunkPos plotPos = subLevel.getPlot().plotPos;
-        return ChunkPos.asLong(plotPos.x - origin.x, plotPos.z - origin.y);
+        return ChunkPos.pack(plotPos.x() - origin.x, plotPos.z() - origin.y);
     }
 
     private boolean shouldLoad(final Player player, final Vector3dc entityPosition) {
-        final double trackingRange = SableConfig.SUB_LEVEL_TRACKING_RANGE.getAsDouble();
+        final double trackingRange = SableConfig.INSTANCE.subLevel.subLevelTrackingRange;
         return entityPosition.distanceSquared(player.getX(), player.getY(), player.getZ()) < trackingRange * trackingRange;
     }
 
@@ -77,7 +77,7 @@ public class SubLevelTrackingSystem implements SubLevelObserver {
         this.sendRemoval(this.serverWidePlayerSink(serverSubLevel), serverSubLevel);
     }
 
-    public VeilPacketManager.PacketSink serverWidePlayerSink(final ServerSubLevel serverSubLevel) {
+    public SableTCPPackets.PacketSink serverWidePlayerSink(final ServerSubLevel serverSubLevel) {
         return packet -> {
             for (final UUID uuid : serverSubLevel.getTrackingPlayers()) {
                 final ServerPlayer player = this.level.getServer().getPlayerList().getPlayer(uuid);
@@ -92,7 +92,7 @@ public class SubLevelTrackingSystem implements SubLevelObserver {
     private void collectPlayers(final Vector3d position, final Collection<UUID> tracking) {
         for (final ServerPlayer player : this.level.players()) {
             if (this.shouldLoad(player, position)) {
-                tracking.add(player.getGameProfile().getId());
+                tracking.add(player.getGameProfile().id());
             }
         }
     }
@@ -126,7 +126,7 @@ public class SubLevelTrackingSystem implements SubLevelObserver {
         }
     }
 
-    private void sendRemoval(final VeilPacketManager.PacketSink sink, final ServerSubLevel subLevel) {
+    private void sendRemoval(final SableTCPPackets.PacketSink sink, final ServerSubLevel subLevel) {
         final SubLevelContainer container = SubLevelContainer.getContainer(this.level);
         assert container != null;
 
@@ -197,7 +197,7 @@ public class SubLevelTrackingSystem implements SubLevelObserver {
 
                     if (serverWidePlayer != null) {
                         // they are still online, just not in this world
-                        this.sendRemoval(VeilPacketManager.player(serverWidePlayer), serverSubLevel);
+                        this.sendRemoval(SableTCPPackets.player(serverWidePlayer), serverSubLevel);
                     }
 
                     iter.remove();
@@ -205,14 +205,14 @@ public class SubLevelTrackingSystem implements SubLevelObserver {
                 }
 
                 if (!this.shouldLoad(player, entityPos)) {
-                    this.sendRemoval(VeilPacketManager.player(player), serverSubLevel);
+                    this.sendRemoval(SableTCPPackets.player(player), serverSubLevel);
                     iter.remove();
                 }
             }
 
             // add players who SHOULD be tracking but aren't
             for (final ServerPlayer player : this.level.players()) {
-                final UUID uuid = player.getGameProfile().getId();
+                final UUID uuid = player.getGameProfile().id();
                 if (this.shouldLoad(player, entityPos) && !tracking.contains(uuid)) {
                     tracking.add(uuid);
                     this.sendFullSync(player, serverSubLevel, null);

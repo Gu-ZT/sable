@@ -1,8 +1,9 @@
 package dev.ryanhcode.sable.render.dynamic_shade;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.QuadInstance;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import net.minecraft.client.renderer.block.model.BakedQuad;
+import net.minecraft.client.resources.model.geometry.BakedQuad;
 
 /**
  * Make all shade-less things have a normal pointing straight up for dynamic shading!
@@ -15,7 +16,6 @@ public class SubLevelVertexConsumer implements VertexConsumer {
         this.delegate = delegate;
     }
 
-
     @Override
     public VertexConsumer addVertex(final float f, final float g, final float h) {
         this.delegate.addVertex(f, g, h);
@@ -25,6 +25,12 @@ public class SubLevelVertexConsumer implements VertexConsumer {
     @Override
     public VertexConsumer setColor(final int i, final int j, final int k, final int l) {
         this.delegate.setColor(i, j, k, l);
+        return this;
+    }
+
+    @Override
+    public VertexConsumer setColor(final int color) {
+        this.delegate.setColor(color);
         return this;
     }
 
@@ -47,6 +53,12 @@ public class SubLevelVertexConsumer implements VertexConsumer {
     }
 
     @Override
+    public VertexConsumer setUv3(final float u, final float v) {
+        this.delegate.setUv3(u, v);
+        return this;
+    }
+
+    @Override
     public VertexConsumer setNormal(final float pX, final float pY, final float pZ) {
         if (this.verticalNormal) {
             this.delegate.setNormal(0f, 1f, 0f);
@@ -57,10 +69,15 @@ public class SubLevelVertexConsumer implements VertexConsumer {
     }
 
     @Override
-    public void putBulkData(final PoseStack.Pose pose, final BakedQuad bakedQuad, final float[] fs, final float f, final float g, final float h, final float i, final int[] is, final int j, final boolean bl) {
-        this.verticalNormal = !bakedQuad.isShade();
-        VertexConsumer.super.putBulkData(pose, bakedQuad, fs, f, g, h, i, is, j, bl);
-        this.verticalNormal = false;
+    public VertexConsumer setLineWidth(final float width) {
+        this.delegate.setLineWidth(width);
+        return this;
     }
 
+    @Override
+    public void putBakedQuad(final PoseStack.Pose pose, final BakedQuad quad, final QuadInstance instance) {
+        this.verticalNormal = quad.materialInfo().shadeDirectionOverride() != null;
+        VertexConsumer.super.putBakedQuad(pose, quad, instance);
+        this.verticalNormal = false;
+    }
 }

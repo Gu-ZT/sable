@@ -2,8 +2,8 @@ package dev.ryanhcode.sable.physics.floating_block;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
-import io.netty.buffer.ByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
+import dev.anvilcraft.lib.v2.codec.StreamCodecUtil;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
 
 public record FloatingBlockMaterial(boolean preventSelfLift, boolean scaleWithPressure,boolean scaleWithGravity, double liftStrength,
@@ -21,6 +21,6 @@ public record FloatingBlockMaterial(boolean preventSelfLift, boolean scaleWithPr
             Codec.DOUBLE.optionalFieldOf("fast_horizontal_friction", 0.0d).forGetter(FloatingBlockMaterial::fastHorizontalFriction)
     ).apply(instance, FloatingBlockMaterial::new));
 
-    public static final StreamCodec<ByteBuf, FloatingBlockMaterial> STREAM_CODEC =
-            ByteBufCodecs.fromCodec(CODEC);
+    public static final StreamCodec<RegistryFriendlyByteBuf, FloatingBlockMaterial> STREAM_CODEC =
+            StreamCodecUtil.codec2Stream(CODEC);
 }
