@@ -9,6 +9,10 @@ import dev.ryanhcode.sable.sublevel.render.dispatcher.VanillaSubLevelRenderDispa
 import dev.ryanhcode.sable.mixin.AbstractSableMixinPlugin;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.network.chat.Component;
+import net.neoforged.neoforge.common.TranslatableEnum;
+
+import java.util.Locale;
 
 /**
  * Renders sub-levels in the world.
@@ -74,7 +78,7 @@ public final class SubLevelRenderer {
         return dispatcher;
     }
 
-    public enum SelectedRenderer {
+    public enum SelectedRenderer implements TranslatableEnum {
         VANILLA {
             @Override
             public boolean isSupported() {
@@ -97,6 +101,11 @@ public final class SubLevelRenderer {
                 return new ReachAroundSubLevelRenderDispatcher();
             }
         };
+
+        @Override
+        public Component getTranslatedName() {
+            return Component.translatable("sable.configuration.renderer." + this.name().toLowerCase(Locale.ROOT));
+        }
 
         public abstract boolean isSupported();
 

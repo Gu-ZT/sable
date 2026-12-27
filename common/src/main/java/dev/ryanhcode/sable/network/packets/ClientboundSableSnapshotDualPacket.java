@@ -94,10 +94,13 @@ public final class ClientboundSableSnapshotDualPacket implements SableUDPPacket,
     }
 
     private void handleClient(final Level level, final PacketReceiveMode packetReceiveMode) {
+        if (level == null) {
+            return;
+        }
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
 
         if (container == null) {
-            Sable.LOGGER.error("Received a sub-level movement packet for a level without a sub-level container");
+            Sable.LOGGER.debug("Ignoring transient {} sub-level movement packet before sub-level container is ready", packetReceiveMode);
             return;
         }
 
@@ -105,7 +108,8 @@ public final class ClientboundSableSnapshotDualPacket implements SableUDPPacket,
             final SubLevel subLevel = container.getSubLevel(ChunkPos.getX(entry.plotCoordinate), ChunkPos.getZ(entry.plotCoordinate));
 
             if (!(subLevel instanceof final ClientSubLevel clientSubLevel)) {
-                Sable.LOGGER.error("Received a sub-level movement packet for a non-existent sub-level");
+                Sable.LOGGER.debug("Ignoring transient {} sub-level movement packet for untracked sub-level ({}, {})",
+                        packetReceiveMode, ChunkPos.getX(entry.plotCoordinate), ChunkPos.getZ(entry.plotCoordinate));
                 continue;
             }
 

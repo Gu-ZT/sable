@@ -47,6 +47,9 @@ public class SableUDPChannelHandlerClient extends SimpleChannelInboundHandler<Ad
         final Minecraft client = Minecraft.getInstance();
 
         SableClient.NETWORK_EVENT_LOOP.tell(() -> {
+            if (client.level == null) {
+                return;
+            }
             msg.packet().handleClient(client.level);
         });
     }

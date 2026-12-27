@@ -57,10 +57,13 @@ public final class ClientboundSableSnapshotInfoDualPacket implements SableUDPPac
 
     @Override
     public void handleClient(final Level level) {
+        if (level == null) {
+            return;
+        }
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
 
         if (container == null) {
-            Sable.LOGGER.error("Received a sub-level movement packet for a level without a sub-level container");
+            Sable.LOGGER.debug("Ignoring transient sub-level snapshot info packet before sub-level container is ready");
             return;
         }
 

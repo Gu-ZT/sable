@@ -39,15 +39,14 @@ public record ClientboundStopMovingSubLevelPacket(long plotCoordinate) implement
         final SubLevelContainer container = SubLevelContainer.getContainer(level);
 
         if (container == null) {
-            Sable.LOGGER.error("Received a sub-level movement packet for a level without a sub-level container");
+            Sable.LOGGER.debug("Ignoring transient stop-moving sub-level packet before sub-level container is ready");
             return;
         }
 
         final SubLevel subLevel = container.getSubLevel(ChunkPos.getX(this.plotCoordinate), ChunkPos.getZ(this.plotCoordinate));
-        assert subLevel != null : "Received a sub-level movement packet for a non-existent sub-level";
-
         if (!(subLevel instanceof final ClientSubLevel clientSubLevel)) {
-            Sable.LOGGER.error("Client sub-level is not a client sub-level. How?");
+            Sable.LOGGER.debug("Ignoring transient stop-moving sub-level packet for untracked sub-level ({}, {})",
+                    ChunkPos.getX(this.plotCoordinate), ChunkPos.getZ(this.plotCoordinate));
             return;
         }
 
