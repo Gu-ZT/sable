@@ -95,8 +95,6 @@
                    "compatibility.create.ejector.EjectorBlockMixin",
                    "compatibility.create.elevator_controls.ElevatorControlsHandlerMixin",
                    "compatibility.create.entity_falls_on_block.BasinBlockMixin",
-                   "compatibility.create.entity_falls_on_block.BeltMillstoneBlocksMixin",
-                   "compatibility.create.entity_falls_on_block.SawBlockMixin",
                    "compatibility.create.factory_panel.FactoryPanelConnectionHandlerMixin",
                    "compatibility.create.fans_provide_force.EncasedFanBlockEntityMixin",
                    "compatibility.create.fluid_handling.OpenEndedPipeMixin",
