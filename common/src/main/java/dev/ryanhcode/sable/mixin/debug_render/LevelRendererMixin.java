@@ -1,5 +1,6 @@
 package dev.ryanhcode.sable.mixin.debug_render;
 
+import dev.ryanhcode.sable.SableClient;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
@@ -31,6 +32,8 @@ public class LevelRendererMixin {
 
     @Inject(method = "emitGizmos", at = @At("TAIL"))
     private void sable$emitSubLevelDebugGizmos(final Frustum frustum, final double camX, final double camY, final double camZ, final float partialTicks, final CallbackInfo ci) {
+        SableClient.GIZMO_HANDLER.emitGizmos(partialTicks);
+
         final Minecraft minecraft = Minecraft.getInstance();
         final ClientLevel level = minecraft.level;
         if (level == null || !minecraft.debugEntries.isCurrentlyEnabled(DebugScreenEntries.ENTITY_HITBOXES) || minecraft.showOnlyReducedInfo()) {

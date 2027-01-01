@@ -2,7 +2,7 @@ package dev.ryanhcode.sable.neoforge.mixin.camera_rotation;
 
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
-import com.llamalad7.mixinextras.sugar.Local;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.companion.math.Pose3dc;
 import dev.ryanhcode.sable.mixinhelpers.camera.camera_rotation.EntitySubLevelRotationHelper;
@@ -12,7 +12,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import org.joml.Quaterniond;
 import org.joml.Quaternionf;
 import org.joml.Vector3f;
@@ -20,9 +19,9 @@ import org.joml.Vector3fc;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(Camera.class)
@@ -61,11 +60,21 @@ public abstract class CameraMixin {
     @Shadow
     private Entity entity;
 
-    @Shadow protected abstract void setRotation(float f, float g, float roll);
+    @Unique
+    private float sable$unrotatedYRot;
 
-    @Redirect(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FFF)V", ordinal = 1), require = 0)
-    private void sable$redirectSetRotation(final Camera camera, final float f, final float g, final float roll, @Local final ViewportEvent.ComputeCameraAngles event) {
-        this.setRotation(event.getYaw() + 180.0f, -event.getPitch(), roll);
+    @Unique
+    private float sable$unrotatedXRot;
+
+    @Inject(method = "setRotation(FFF)V", at = @At("HEAD"))
+    private void sable$captureUnrotatedAngles(final float yRot, final float xRot, final float roll, final CallbackInfo ci) {
+        this.sable$unrotatedYRot = yRot;
+        this.sable$unrotatedXRot = xRot;
+    }
+
+    @WrapOperation(method = "alignWithEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/Camera;setRotation(FFF)V", ordinal = 1))
+    private void sable$redirectSetRotation(final Camera camera, final float f, final float g, final float roll, final Operation<Void> original) {
+        original.call(camera, this.sable$unrotatedYRot + 180.0f, -this.sable$unrotatedXRot, roll);
     }
 
     @WrapMethod(method = "setPosition(Lnet/minecraft/world/phys/Vec3;)V")

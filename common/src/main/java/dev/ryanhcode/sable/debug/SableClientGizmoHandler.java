@@ -14,6 +14,9 @@ import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Vec3i;
+import net.minecraft.gizmos.GizmoStyle;
+import net.minecraft.gizmos.Gizmos;
+import net.minecraft.util.ARGB;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
@@ -32,7 +35,64 @@ public class SableClientGizmoHandler {
     private @Nullable GizmoSelection selection;
 
     public void init() {
-        // Phase 2C: Wire gizmo debug rendering into 26.4.1 ExtractLevelRenderStateEvent / RenderLevelStageEvent
+        // Gizmos are emitted during DebugRenderer#emitGizmos via LevelRendererMixin.
+    }
+
+    public void emitGizmos(final float partialTicks) {
+        if (!this.enabled) {
+            return;
+        }
+
+        final Minecraft minecraft = Minecraft.getInstance();
+        final ClientLevel level = minecraft.level;
+        if (level == null || minecraft.player == null) {
+            return;
+        }
+
+        final SubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) {
+            return;
+        }
+
+        this.updateMouseDir(minecraft, partialTicks);
+        this.updateSelection();
+
+        final int centerColor = ARGB.colorFromFloat(0.4f, 1.0f, 1.0f, 1.0f);
+        for (final SubLevel subLevel : container.getAllSubLevels()) {
+            final ClientSubLevel clientSubLevel = (ClientSubLevel) subLevel;
+            final Pose3dc renderPose = clientSubLevel.renderPose();
+            final Vector3dc pos = renderPose.position();
+
+            Gizmos.cuboid(
+                    new AABB(pos.x() - 0.1, pos.y() - 0.1, pos.z() - 0.1, pos.x() + 0.1, pos.y() + 0.1, pos.z() + 0.1),
+                    GizmoStyle.fill(centerColor)
+            );
+
+            for (final Direction.Axis axis : Direction.Axis.VALUES) {
+                final Direction dir = Direction.get(Direction.AxisDirection.POSITIVE, axis);
+                final Vec3i normal = dir.getUnitVec3i();
+
+                float r = (float) (Math.max(normal.getX(), 0.2) * 0.8);
+                float g = (float) (Math.max(normal.getY(), 0.2) * 0.8);
+                float b = (float) (Math.max(normal.getZ(), 0.2) * 0.8);
+
+                if (this.selection != null && this.selection.subLevel().equals(clientSubLevel.getUniqueId()) && this.selection.axis() == axis) {
+                    r = Math.min(1.0f, r * 1.2f);
+                    g = Math.min(1.0f, g * 1.2f);
+                    b = Math.min(1.0f, b * 1.2f);
+                }
+
+                final Vec3 normalD = new Vec3(normal.getX(), normal.getY(), normal.getZ());
+                final Vec3 expandDir = normalD.scale(2.0f);
+                final AABB bb = new AABB(0.0, 0.0, 0.0, 0.0, 0.0, 0.0)
+                        .inflate(0.04)
+                        .move(normalD.scale(0.125))
+                        .expandTowards(expandDir)
+                        .move(pos.x(), pos.y(), pos.z());
+
+                Gizmos.cuboid(bb, GizmoStyle.fill(ARGB.colorFromFloat(0.9f, r, g, b)));
+            }
+        }
     }
 
     public static Vec3 getRay(final Matrix4fc projectionMatrix, final float normalizedMouseX, final float normalizedMouseY) {

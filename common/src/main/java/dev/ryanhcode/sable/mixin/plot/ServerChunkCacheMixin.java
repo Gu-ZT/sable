@@ -4,7 +4,6 @@ import com.llamalad7.mixinextras.injector.ModifyReturnValue;
 import com.mojang.datafixers.DataFixer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.sublevel.plot.PlotChunkHolder;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.server.level.*;
 import net.minecraft.world.level.ChunkPos;
@@ -126,23 +125,6 @@ public class ServerChunkCacheMixin {
                 consumer.accept(chunk);
             }
 
-            ci.cancel();
-        }
-    }
-
-    @Inject(method = "blockChanged", at = @At("HEAD"), cancellable = true)
-    private void blockChanged(final BlockPos blockPos, final CallbackInfo ci) {
-        final SubLevelContainer container = this.sable$getPlotContainer();
-
-        final ChunkPos pos = ChunkPos.containing(blockPos);
-        if (container.inBounds(pos)) {
-            final PlotChunkHolder holder = container.getChunkHolder(pos);
-
-            if (holder == null) {
-                throw new UnsupportedOperationException("Cannot change blocks in nonexistent plot holder");
-            }
-
-            holder.blockChanged(blockPos);
             ci.cancel();
         }
     }

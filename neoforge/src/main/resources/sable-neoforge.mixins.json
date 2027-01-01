@@ -77,7 +77,6 @@
                    "compatibility.create.belt.BeltBlockEntityMixin",
                    "compatibility.create.belt.BeltBlockMixin",
                    "compatibility.create.belt.BeltMovementHandlerMixin",
-                   "compatibility.create.big_outlines_interaction.BigOutlinesMixin",
                    "compatibility.create.block_breakers.BlockBreakingKineticBlockEntityDamageMixin",
                    "compatibility.create.block_breakers.BlockBreakingKineticBlockEntityMixin",
                    "compatibility.create.blueprint.BlueprintEntityMixin",

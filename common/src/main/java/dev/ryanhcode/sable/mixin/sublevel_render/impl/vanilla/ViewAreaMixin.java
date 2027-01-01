@@ -1,5 +1,8 @@
 package dev.ryanhcode.sable.mixin.sublevel_render.impl.vanilla;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.sublevel.ClientSubLevelContainer;
 import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.mixinterface.plot.SubLevelContainerHolder;
@@ -11,6 +14,7 @@ import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.renderer.LevelRenderer;
 import net.minecraft.client.renderer.extract.LevelExtractor;
 import net.minecraft.client.renderer.state.level.LevelRenderState;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 import org.spongepowered.asm.mixin.Final;
@@ -48,6 +52,14 @@ public class ViewAreaMixin {
             (((ClientSubLevel) plot.getSubLevel()).getRenderData()).setDirty(x, y, z, playerChanged);
             ci.cancel();
         }
+    }
+
+    @WrapOperation(method = "extractBlockDestroyAnimation", at = @At(value = "INVOKE", target = "Lnet/minecraft/core/BlockPos;distToCenterSqr(DDD)D"))
+    private double sable$blockDamageDistance(final BlockPos pos, final double x, final double y, final double z, final Operation<Double> original) {
+        if (this.level != null && Sable.HELPER.getContaining(this.level, pos) instanceof final ClientSubLevel subLevel) {
+            return subLevel.renderPose().transformPosition(Vec3.atCenterOf(pos)).distanceToSqr(x, y, z);
+        }
+        return original.call(pos, x, y, z);
     }
 
     @Inject(method = "extractVisibleBlockEntities", at = @At("TAIL"))

@@ -6,6 +6,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import dev.ryanhcode.sable.Sable;
 import dev.ryanhcode.sable.api.entity.EntitySubLevelUtil;
 import dev.ryanhcode.sable.mixinhelpers.camera.camera_rotation.EntitySubLevelRotationHelper;
+import dev.ryanhcode.sable.mixinterface.entity.entity_rendering.SubLevelEntityRenderStateExtension;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
@@ -64,7 +65,12 @@ public class EntityRenderDispatcherMixin {
     @Inject(method = "extractEntity", at = @At("RETURN"))
     private <E extends Entity> void sable$extractRotation(final E entity, final float partialTicks, final CallbackInfoReturnable<EntityRenderState> cir) {
         final EntityRenderState state = cir.getReturnValue();
-        if (state == null || !EntitySubLevelUtil.shouldKick(entity)) {
+        if (state == null) {
+            return;
+        }
+        final SubLevelEntityRenderStateExtension stateExt = (SubLevelEntityRenderStateExtension) state;
+        if (!EntitySubLevelUtil.shouldKick(entity)) {
+            stateExt.sable$setSubLevelOrientation(null);
             return;
         }
 
@@ -72,14 +78,17 @@ public class EntityRenderDispatcherMixin {
         if (orientation == null) {
             this.sable$getOrientations().remove(state);
             this.sable$getOffsets().remove(state);
+            stateExt.sable$setSubLevelOrientation(null);
             return;
         }
 
         final Vec3 eyeOffset = entity.getEyePosition().subtract(entity.position());
         final Vec3 offset = Sable.HELPER.getEyePositionInterpolated(entity, partialTicks).subtract(entity.getEyePosition(partialTicks));
 
-        this.sable$getOrientations().put(state, new Quaternionf(orientation));
+        final Quaternionf quat = new Quaternionf(orientation);
+        this.sable$getOrientations().put(state, quat);
         this.sable$getOffsets().put(state, new double[]{offset.x, offset.y, offset.z, eyeOffset.x, eyeOffset.y, eyeOffset.z});
+        stateExt.sable$setSubLevelOrientation(quat);
     }
 
     @WrapOperation(method = "submit", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submit(Lnet/minecraft/client/renderer/entity/state/EntityRenderState;Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/SubmitNodeCollector;Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))

@@ -38,6 +38,24 @@ public abstract class ClientPacketListenerMixin {
         this.sable$lerp(instance, positionPath, yRot, xRot, true, (Object) packet instanceof final PacketActuallyInSubLevelExtension extension && extension.sable$isActuallyInSubLevel());
     }
 
+    @WrapOperation(method = "handleEntityPositionSync", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;snapTo(Lnet/minecraft/world/phys/Vec3;FF)V"))
+    private void sable$handleEntityPositionSyncSnap(final Entity instance,
+                                                    final Vec3 pos,
+                                                    final float yRot,
+                                                    final float xRot,
+                                                    final Operation<Void> original,
+                                                    @Local(argsOnly = true) final ClientboundEntityPositionSyncPacket packet) {
+        final boolean actuallyInSubLevel = (Object) packet instanceof final PacketActuallyInSubLevelExtension extension && extension.sable$isActuallyInSubLevel();
+        final SubLevel subLevel = Sable.HELPER.getContaining(this.level, pos);
+        final SubLevel existingSubLevel = Sable.HELPER.getContaining(this.level, instance.position());
+        if (subLevel != null || existingSubLevel != null) {
+            this.sable$lerp(instance, PositionPath.of(pos), yRot, xRot, true, actuallyInSubLevel);
+            return;
+        }
+        ((EntityStickExtension) instance).sable$setPlotPosition(null);
+        original.call(instance, pos, yRot, xRot);
+    }
+
     @WrapOperation(method = "handleMoveEntity", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/entity/Entity;moveOrInterpolateTo(Lnet/minecraft/world/entity/PositionPath;FF)V"))
     private void sable$handleMoveEntityPosRot(final Entity instance,
                                               final PositionPath positionPath,

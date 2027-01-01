@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(TestCommand.class)
 public class TestCommandMixin {
 
-    @Inject(method = "resetGameTestInfo", at = @At("HEAD"), require = 0)
+    @Inject(method = "resetGameTestInfo", at = @At("HEAD"))
     private static void resetGameTestInfo(final CommandSourceStack source, final GameTestInfo gameTestInfo, final CallbackInfoReturnable<Integer> cir) {
         final SubLevelContainer container = SubLevelContainer.getContainer(gameTestInfo.getLevel());
         if (container != null) {

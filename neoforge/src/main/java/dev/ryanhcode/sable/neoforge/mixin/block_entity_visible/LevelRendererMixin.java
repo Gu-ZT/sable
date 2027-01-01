@@ -19,8 +19,7 @@ public class LevelRendererMixin {
      */
     @Redirect(
             method = "tryExtractRenderState(Lnet/minecraft/world/level/block/entity/BlockEntity;FLnet/minecraft/client/renderer/feature/ModelFeatureRenderer$CrumblingOverlay;ZLnet/minecraft/client/renderer/culling/Frustum;)Lnet/minecraft/client/renderer/blockentity/state/BlockEntityRenderState;",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/culling/Frustum;isVisible(Lnet/minecraft/world/phys/AABB;)Z"),
-            require = 0
+            at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/culling/Frustum;isVisible(Lnet/minecraft/world/phys/AABB;)Z")
     )
     private boolean sable$isBlockEntityRendererVisible(final Frustum frustum, AABB renderBounds) {
         final SubLevel subLevel = Sable.HELPER.getContainingClient(renderBounds.getCenter());

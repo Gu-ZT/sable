@@ -42,7 +42,7 @@ public class SchematicRendererMixin {
     @Shadow
     private BlockPos anchor;
 
-    @Inject(method = "drawLayer", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/render/ShadedBlockSbbBuilder;end()Lnet/createmod/catnip/render/SuperByteBuffer;", shift = At.Shift.BEFORE), require = 0)
+    @Inject(method = "drawLayer", at = @At(value = "INVOKE", target = "Lnet/createmod/catnip/render/ShadedBlockSbbBuilder;end()Lnet/createmod/catnip/render/SuperByteBuffer;", shift = At.Shift.BEFORE))
     private void sable$drawLayer(final ChunkSectionLayer layer,
                                  final CallbackInfoReturnable<SuperByteBuffer> cir,
                                  @Local final RandomSource random,
